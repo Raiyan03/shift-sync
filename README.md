@@ -18,8 +18,6 @@
 
 ## Video Demo
 
-Test
-
 https://github.com/user-attachments/assets/e5476976-f99e-4447-b05e-c7018af8a68e
 
 

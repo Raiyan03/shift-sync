@@ -88,9 +88,9 @@ async function saveAssignments(client,user,id,records,createShifts) {
   if (inserted.rowCount!==records.filter(r=>r.employee).length) throw new Error('Schedule changed')
 }
 
-export async function generate(user) {
+export async function generate(user,requested=null) {
   const org = user.organization_id
-  const context = await inputs(user)
+  const context = await inputs(user,requested)
   const {week,config,people} = context
   if (!config.templates.length) throw new Error('No templates')
   if (!people.length) throw new Error('No employees')
@@ -131,19 +131,26 @@ export async function generate(user) {
     })
     throw error
   }
-  return readSchedule(user,false,draft)
+  return readSchedule(user,false,draft,week)
 }
 
 export async function publish(user,data) {
   const org = user.organization_id
-  const context = await inputs(user)
+  const {rows:[draft]} = await pool.query(`SELECT week_start_date::text AS week FROM schedules
+    WHERE id=$1 AND organization_id=$2 AND status='DRAFT'`,[data.id,org])
+  if (!draft) throw new Error('Stale draft')
   await transaction(async client=>{
     await client.query('SELECT id FROM organizations WHERE id=$1 FOR UPDATE',[org])
+    const context = await inputs(user,draft.week,client)
     const {rows:[run]} = await client.query(`SELECT r.output_snapshot FROM schedules s
       JOIN schedule_runs r ON s.id=r.schedule_id WHERE s.id=$1 AND s.organization_id=$2
       AND s.week_start_date=$3 AND s.status='DRAFT' AND r.status IN ('OPTIMAL','FEASIBLE')
+      AND (SELECT count(*) FROM schedule_shifts WHERE schedule_id=s.id)=$4
+      AND NOT EXISTS (SELECT 1 FROM schedule_shifts x JOIN shift_templates t ON t.id=x.shift_template_id
+        WHERE x.schedule_id=s.id AND (NOT t.is_active OR x.required_staff<>t.default_staff_required OR x.name<>t.name))
+      FOR UPDATE OF s
       `,
-      [data.id,org,context.week])
+      [data.id,org,context.week,context.config.templates.length*7])
     if (!run) throw new Error('Stale draft')
     const records = assignments(user,context,data,run.output_snapshot)
     await client.query('DELETE FROM shift_assignments WHERE organization_id=$1 AND schedule_id=$2',[org,data.id])
@@ -173,7 +180,7 @@ export function scheduleError(error) {
   const messages = new Map([
     ['No templates','Save at least one daily shift before generating.'],
     ['No employees','Add employees before generating a schedule.'],
-    ['Invalid week','Set the start of the week to Monday.'],
+    ['Invalid week','Choose a Monday in the current week or later.'],
     ['No availability','No availability is confirmed for these shifts. Update employee availability after changing shift times.'],
     ['No assignments','No available employee can take a shift within their weekly maximum. Check availability or shorten a shift.'],
     ['Missing days','The solver returned no draft. Retry or check the scheduler logs.'],

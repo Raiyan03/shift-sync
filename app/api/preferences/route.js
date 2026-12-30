@@ -1,6 +1,6 @@
 import { getScheduleData } from '@/data/shift'
 import { respond } from '@/server/respond'
 
-export function GET() {
-  return respond(getScheduleData)
+export function GET(request) {
+  return respond(()=>getScheduleData(request.nextUrl.searchParams.get('week')))
 }

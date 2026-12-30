@@ -1,9 +1,8 @@
 "use client"
 import { useEffect, useState } from "react"
-import { updateShifts } from "@/data/shift"
-import { getShifts } from "@/server/calls"
+import { saveShifts, getShifts } from "@/server/calls"
 
-const empty = {shiftStart:"",shiftClose:""}
+const empty = {name:"",staff:1,shiftStart:"",shiftClose:""}
 const minutes = value => Number(value.slice(0,2))*60 + Number(value.slice(3))
 function duration({shiftStart,shiftClose}) {
   if (!shiftStart || !shiftClose) return 0
@@ -32,10 +31,14 @@ export default function ShiftConfig({onDirty,onSave}) {
     if (shifts.some(s=>!duration(s))) return setError("Choose different start and end times.")
     if (new Set(shifts.map(s=>s.shiftStart+s.shiftClose)).size !== shifts.length)
       return setError("Each shift needs a unique time range.")
+    const names=shifts.map(s=>s.name.trim().toLowerCase())
+    if (names.includes("") || new Set(names).size!==names.length)
+      return setError("Give each shift a unique name.")
     setBusy(true)
     try {
-      await updateShifts(shifts)
-      setSaved(shifts)
+      const updated=await saveShifts(shifts)
+      setShifts(updated)
+      setSaved(updated)
       onDirty(false)
       onSave()
     } catch {
@@ -48,9 +51,17 @@ export default function ShiftConfig({onDirty,onSave}) {
       <h2 className="text-xl font-semibold">Daily shifts</h2>
       <span className="text-sm font-medium text-slate-600">{Math.floor(total/60)}h {total%60}m per week</span>
     </div>
-    <p className="mt-1 text-sm text-slate-600">Each shift repeats Monday through Sunday. Confirm employee availability for new or changed times.</p>
+    <p className="mt-1 text-sm text-slate-600">Each shift repeats Monday through Sunday. Changing a shift’s hours requires fresh availability. Renaming a shift or changing headcount keeps existing preferences.</p>
     <fieldset disabled={busy} className="mt-4 space-y-3">
       {shifts.map((s,i)=><div key={i} className="flex flex-wrap items-end gap-4 rounded-lg bg-slate-50 p-3 text-sm">
+        <label className="grid flex-1 gap-1 font-medium">Shift name
+          <input required maxLength={100} value={s.name} placeholder="Night" className="min-w-32 rounded-md border p-2"
+            onChange={e=>change(shifts.map((row,k)=>i===k ? {...row,name:e.target.value} : row))}/>
+        </label>
+        <label className="grid gap-1 font-medium">Staff needed
+          <input required min="1" type="number" value={s.staff} className="w-24 rounded-md border p-2"
+            onChange={e=>change(shifts.map((row,k)=>i===k ? {...row,staff:e.target.value===""?"":Number(e.target.value)} : row))}/>
+        </label>
         {["shiftStart","shiftClose"].map((field,j)=><label key={field} className="grid gap-1 font-medium">
           {j ? "End" : "Start"}
           <input type="time" required value={s[field]} className="rounded-md border bg-white p-2"

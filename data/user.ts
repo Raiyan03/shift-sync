@@ -15,7 +15,7 @@ export async function getUserData(id: string) {
   const org = user.organization_id
   const [employees, rows, list] = await Promise.all([staff(org,id),preferences(org,id),templates(org)])
   if (!employees.length) throw new Error('Employee not found')
-  return {...employees[0],status:employees[0].status?'Full Time':'Part Time',
+  return {...employees[0],
     shiftPref:prefSummary(rows,id,list)}
 }
 
@@ -25,7 +25,7 @@ export async function getMyPreferences() {
   return { templates: list, choices: prefSummary(rows,id,list) }
 }
 
-export async function updateShiftForUser(choices: Record<string,string>) {
+export async function updateShiftForUser(choices: Record<string,string[]>) {
   const user = await currentUser()
   await transaction(client=>savePreferences(client,user.organization_id,user.id,choices))
   return true

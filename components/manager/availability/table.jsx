@@ -1,50 +1,35 @@
 "use client"
-import { useState, useEffect } from "react";
-import TableData from "@/components/manager/availability/table-data";
-import { getPreferences } from "@/server/calls";
-import Loader from "@/components/loader";
-export default function Table() {
-    const [schedule, setSchedule] = useState();
-    const [loading, setLoading] = useState(true);
-    const fetchAndLogData = async () => {
-      const scheduleData = await getPreferences();
-      scheduleData !== null? setSchedule(scheduleData) : ""
-      setLoading(false);
-    };
-  
-    useEffect(() => {
-      fetchAndLogData();
-    }, []);
-    return (
-    loading ? 
-    <div className=" flex items-center justify-center border shadow-md rounded-lg h-80">
-        <Loader />
-    </div> :
-        <div className="flex flex-col bg-secondary border shadow-md rounded-lg p-4">
-        <h1 className='text-xl text-accent1 py-3'>
-            Employee preferences
-        </h1>
-        <table className="w-full">
-            <thead>
-                <tr className=" ">
-                    <td className="p-2 font-bold">Name</td>
-                    <td className="p-2 font-bold">Monday</td>
-                    <td className="p-2 font-bold">Tuesday</td>
-                    <td className="p-2 font-bold">Wednesday</td>
-                    <td className="p-2 font-bold">Thursday</td>
-                    <td className="p-2 font-bold">Friday</td>
-                    <td className="p-2 font-bold">Saturday</td>
-                    <td className="p-2 font-bold">Sunday</td>
-                </tr>
-            </thead>
-            <tbody>
-                {
-                    schedule && (
-                        <TableData scheduleData={schedule} />
-                    )
-                }
-            </tbody>
-        </table>
-    </div>
-    )
+import { useEffect, useState } from "react"
+import { getPreferences } from "@/server/calls"
+import TimeOff from "@/components/time-off"
+import WeekPicker from "@/components/week-picker"
+import { days } from "@/components/availability-grid"
+
+function TeamGrid({week}) {
+  const [data,setData]=useState()
+  useEffect(()=>{getPreferences(week).then(setData).catch(()=>setData(null))},[week])
+  if (!data) return <p role="status">{data===null ? "Could not load availability." : "Loading availability…"}</p>
+  return <section className="overflow-x-auto rounded-xl border bg-white p-4 shadow-sm">
+    <h2 className="text-lg font-semibold">Team availability</h2>
+    <p className="my-2 text-sm text-slate-600">Available shifts after time off. A star marks a preferred shift. A dash means no confirmed availability.</p>
+    <table className="w-full text-left text-sm">
+      <thead className="bg-slate-50"><tr>{["Employee",...days].map(day=><th key={day} className="p-3">{day}</th>)}</tr></thead>
+      <tbody>{data.employees.map(person=><tr className="border-t" key={person.id}>
+        <th className="p-3">{person.name}</th>
+        {person.availability.map((row,i)=><td key={i} className="p-2">
+          {row.every(v=>v==="UNAVAILABLE") ? "—" : row.map((v,j)=>v!=="UNAVAILABLE" &&
+            <div key={j} className={"whitespace-nowrap "+(v==="PREFERRED"?"font-semibold text-emerald-800":"")}>
+              {v==="PREFERRED" && "★ "}{data.names[j]}
+            </div>)}
+        </td>)}
+      </tr>)}</tbody>
+    </table>
+  </section>
+}
+
+export default function Table(){
+  return <div className="space-y-4">
+    <WeekPicker>{week=><TeamGrid key={week} week={week}/>}</WeekPicker>
+    <TimeOff manager/>
+  </div>
 }

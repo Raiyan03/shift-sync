@@ -38,7 +38,7 @@ export default function Table() {
               <td className="p-2 border-x-2">{value.name}</td>
               <td className="p-2 border-x-2">{value.email}</td>
               <td className="p-2 border-x-2">
-                {value.status ? "Full Time" : "Part Time"}
+                {value.policy}
               </td>
               <td className="p-2 border-x-2">
                 <div className="flex gap-2 justify-around">

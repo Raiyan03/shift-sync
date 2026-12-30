@@ -10,7 +10,7 @@ export function coverage(data,options) {
     options.shifts.forEach((pair,i)=>{
       const count = shifts.filter(item=>item.shift.join()===pair.join()).length
       const missing = options.required[i]-count
-      if (missing>0) gaps.push(days[day]+" "+convertTimeStamp(pair)+(missing>1 ? " × "+missing : ""))
+      if (missing>0) gaps.push(days[day]+" · "+options.names[i]+" · "+convertTimeStamp(pair)+(missing>1 ? " × "+missing : ""))
       if (missing<0) excess = true
     })
   }

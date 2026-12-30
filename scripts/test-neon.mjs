@@ -41,8 +41,8 @@ async function form(path,fields) {
   assert.ok([303,307].includes(result.status))
   assert.ok(!result.headers.get('location')?.includes('error='))
 }
-async function api(path,body) {
-  const r=await request('/api/'+path,body?{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}}:{})
+async function api(path,body,method="POST") {
+  const r=await request('/api/'+path,body?{method,body:JSON.stringify(body),headers:{'Content-Type':'application/json'}}:{})
   if (!r.ok) console.log('Failed route',path.split('/')[0])
   assert.equal(r.status,200)
   return r.json()
@@ -100,26 +100,61 @@ try {
   const session=await api('auth/session')
   assert.equal(session.user?.id,user.id)
   assert.equal(session.user.role,'manager')
-  check('Shift settings and employee writes')
-  await client.query('INSERT INTO scheduling_configs(organization_id,weekly_budget_minutes) VALUES($1,0)',[org])
-  await client.query("INSERT INTO shift_templates(organization_id,name,start_time,end_time) VALUES($1,'Morning','08:00','12:00')",[org])
+  check('Named shifts, staffing levels and custom employment policies')
+  const [morning,evening]=await api('shifts',[
+    {name:'Morning',shiftStart:'08:00',shiftClose:'12:00',staff:2},
+    {name:'Evening',shiftStart:'16:00',shiftClose:'20:00',staff:1}
+  ],'PUT')
+  const policy=await api('policies',{name:'Casual',minimum:720,maximum:1200})
+  const full=(await api('policies')).find(p=>p.name==='Full-time')
+  await api('policies',{id:policy.id,name:'Relief',minimum:720,maximum:1200})
   const shift=await api('shifts')
+  assert.equal(shift.templates[0].staff,2)
   assert.ok(!('hour_bank' in shift || 'flex_hours' in shift))
+  const preferences={[morning.id]:Array(7).fill('AVAILABLE'),[evening.id]:Array(7).fill('UNAVAILABLE')}
   for (const name of ['Anna','Ben']) {
-    const preferences=Object.fromEntries(['mon','tue','wed','thu','fri','sat','sun'].map(day=>[day,'any']))
-    await api('employees',{email:name+email,name,password,status:false,role:'employee',preferences})
+    await api('employees',{email:name+email,name,password,policyId:policy.id,role:'employee',preferences})
   }
   const employees=await api('employees')
   assert.equal(employees.length,2)
-  assert.equal((await api('preferences')).employees.length,2)
+  assert.equal(employees[0].policy,'Relief')
+  await api('employees/'+employees[0].id,{...employees[0],policyId:full.id,preferences},'PUT')
+  assert.equal((await api('employees'))[0].policyId,full.id)
+  await api('employees/'+employees[0].id,{...employees[0],preferences},'PUT')
+  const future=new Date(shift.week)
+  future.setUTCDate(future.getUTCDate()+7)
+  const week=future.toISOString().slice(0,10)
+  check('Independent availability, full-day and single-shift time off')
+  cookies.clear()
+  await form('/auth/login',{email:'Anna'+email,password})
+  assert.equal((await request('/api/policies')).status,403)
+  assert.equal((await request('/api/shifts',{method:'PUT',body:'[]'})).status,403)
+  const self=await api('me/preferences')
+  assert.deepEqual(self.choices,preferences)
+  preferences[morning.id][0]='PREFERRED'
+  await api('me/preferences',preferences,'PUT')
+  assert.deepEqual((await api('me/preferences')).choices,preferences)
+  const single=await api('time-off',{date:week,template:morning.id})
+  assert.equal((await api('time-off')).rows.length,1)
+  assert.equal((await request('/api/time-off?id='+single.id,{method:'DELETE'})).status,200)
+  const absence=await api('time-off',{date:week})
+  cookies.clear()
+  await form('/auth/login',{email,password})
+  assert.equal((await api('time-off')).rows[0].id,absence.id)
+  assert.deepEqual((await api('preferences?week='+week)).employees[0].availability[0],['UNAVAILABLE','UNAVAILABLE'])
+  assert.deepEqual((await api('preferences')).employees[0].availability[0],['PREFERRED','UNAVAILABLE'])
+  const [saved]=await api('shifts',[{...morning,name:'Early',staff:1}],'PUT')
+  assert.equal(saved.id,morning.id)
+  assert.equal((await api('preferences')).employees[0].availability[0][0],'PREFERRED')
+  await client.query("UPDATE shift_templates SET name='Morning' WHERE organization_id=$1 AND is_active",[org])
   if (live) {
     check('Partial draft with two employees, two daily shifts and a 40-hour maximum')
     await client.query("UPDATE employment_policies SET min_weekly_minutes=1800,max_weekly_minutes=2400 WHERE organization_id=$1",[org])
-    await client.query("UPDATE shift_templates SET start_time='08:08',end_time='20:00' WHERE organization_id=$1",[org])
+    await client.query("UPDATE shift_templates SET start_time='08:08',end_time='20:00' WHERE organization_id=$1 AND is_active",[org])
     await client.query("INSERT INTO shift_templates(organization_id,name,start_time,end_time) VALUES($1,'Short','08:09','14:09')",[org])
     await client.query(`INSERT INTO shift_preferences(organization_id,user_id,day_of_week,shift_template_id,preference_type)
       SELECT p.organization_id,p.user_id,p.day_of_week,t.id,p.preference_type FROM shift_preferences p
-      JOIN shift_templates t ON t.organization_id=p.organization_id AND t.name='Short' WHERE p.organization_id=$1`,[org])
+      JOIN shift_templates t ON t.organization_id=p.organization_id AND t.name='Short' WHERE p.organization_id=$1 AND p.shift_template_id IN (SELECT id FROM shift_templates WHERE is_active AND organization_id=$1)`,[org])
     const partial=await api('schedule',{})
     const assigned=partial.schedule.flatMap(day=>day.shifts)
     console.log('Filled',assigned.length,'of 14')
@@ -146,6 +181,19 @@ try {
   }
   await api('schedule/'+draft.id+'/publish',{schedule:draft.schedule})
   assert.equal((await api('schedule')).status,'PUBLISHED')
+  if(live){
+    check('Future generation, stale draft protection and publication')
+    const next=await api('schedule?week='+week,{})
+    assert.equal(next.week,week)
+    assert.equal(next.schedule[0].shifts[0].id,employees[1].id)
+    const [current]=(await api('shifts')).templates
+    await api('shifts',[{...current,staff:2}],'PUT')
+    assert.equal((await request('/api/schedule/'+next.id+'/publish',{method:'POST',body:JSON.stringify({schedule:next.schedule})})).status,400)
+    await api('shifts',[current],'PUT')
+    await api('schedule/'+next.id+'/publish',{schedule:next.schedule})
+    assert.equal((await api('schedule?week='+week)).status,'PUBLISHED')
+    assert.equal((await api('schedule')).id,draft.id)
+  }
   check('Employee authentication and permissions')
   cookies.clear()
   await form('/auth/login',{email:'Anna'+email,password})
@@ -162,6 +210,7 @@ try {
   const assigned=draft.schedule.filter(day=>day.shifts[0].id===employee.user.id)
   assert.ok([3,4].includes(assigned.length))
   assert.deepEqual((await api('me/schedule')).map(item=>item.day),assigned.map(day=>day.day))
+  if(live) assert.ok((await api('me/schedule?week='+week)).every(x=>x.day!==0))
   check('Manager can deactivate the selected employee')
   cookies.clear()
   await form('/auth/login',{email,password})
@@ -170,7 +219,7 @@ try {
   console.log('PASS')
 } catch (error) {
   process.exitCode=1
-  console.error('Failed:',step,error.code || error.name,typeof error.actual==='number'?error.actual:'')
+  console.error('Failed:',step,error.stack?.match(/test-neon.mjs:(\d+)/)?.[1],error.code || error.name,typeof error.actual==='number'?error.actual:'')
 } finally {
   server?.kill()
   solver?.close()
@@ -179,7 +228,7 @@ try {
       const {rows:[org]}=await client.query('SELECT id FROM organizations WHERE name=$1',[tag])
       if (org) {
         await client.query('BEGIN')
-        for (const table of ['shift_assignments','schedule_runs','schedule_shifts','schedules','shift_preferences','shift_templates','scheduling_configs','users','employment_policies'])
+        for (const table of ['shift_assignments','schedule_runs','schedule_shifts','schedules','availability_exceptions','shift_preferences','shift_templates','scheduling_configs','users','employment_policies'])
           await client.query('DELETE FROM '+table+' WHERE organization_id=$1',[org.id])
         await client.query('DELETE FROM organizations WHERE id=$1 AND name=$2',[org.id,tag])
         await client.query('COMMIT')

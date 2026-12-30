@@ -31,7 +31,7 @@ const UserTable = ({ employeeData, setEmployeeData, Loading, fetch }) => {
                         <td className="p-2 font-bold">Email</td>
                         <td className="p-2 font-bold">Role</td>
                         {/* <td className="p-2 font-bold">Joined on</td> */}
-                        <td className="p-2 font-bold">Status</td>
+                        <td className="p-2 font-bold">Policy</td>
                         <td className="p-2 font-bold text-center">Action</td>
                     </tr>
                 </thead>
@@ -48,7 +48,7 @@ const UserTable = ({ employeeData, setEmployeeData, Loading, fetch }) => {
                   {value.createdAt ? new Date(value.createdAt).toLocaleDateString() : "Unknown"}
                 </td> */}
                 <td className="p-2">
-                  {value.status ? "Full Time" : "Part Time"}
+                  {value.policy}
                 </td>
                 <td className="p-2 ">
                   <div className="flex gap-10 justify-center">

@@ -1,67 +1,33 @@
-"use client";
-import { useEffect, useState } from "react";
-import DayCard from "@/components/employee/shiftPref/daycard"
-import { getMyPreferences, updateShiftForUser } from "@/data/user";
-import { toast } from "sonner";
+"use client"
+import { useEffect, useState } from "react"
+import AvailabilityGrid from "@/components/availability-grid"
+import TimeOff from "@/components/time-off"
+import { getMyAvailability, saveMyAvailability } from "@/server/calls"
 
-const daysOfWeek = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']; 
-
-const EmployeePreferences = () => {
-    const [preferences, setPreferences] = useState();
-    const [shiftList, setShifts] = useState();
-    useEffect(() => {
-        getMyPreferences().then(({templates,choices}) => {
-            setShifts(templates);
-            setPreferences(choices);
-        }).catch(() => toast.error("Could not load preferences"));
-    }, []);
-
-    const handlePreferenceChange = (day, value) => {
-        const newValue = value;
-        setPreferences(prev => ({ ...prev, [day]: newValue }));
-    };
-
-    const handleSubmit = async () => {
-        if (!preferences) {
-            return;
-        }
-
-        /*
-        * This is a toast.promise function that is used to display a loading Link: https://sonner.emilkowal.ski/
-        * toast.promise is a function that takes a promise and an object containing
-        * three functions: loading, success, and error. The loading function is called
-        * when the promise is pending, the success function is called when the promise
-        * resolves, and the error function is called when the promise rejects.
-        */
-
-        toast.promise( updateShiftForUser(preferences),{
-            loading: "Updating preferences...",
-            success: () => {
-                return 'Preferences updated';
-            },
-            error: (err) => {
-                return "Someting went wrong";
-            }
-        })
-    };
-    return (
-        shiftList 
-        && 
-        <div className=" flex flex-col border rounded-lg p-2">
-            <h1 className="text-xl text-accent1">Shift Preferences</h1>
-            <div className="flex flex-wrap  md:justify-center ">
-                { daysOfWeek.map(day => (
-                    <DayCard key={day} day={day} preferences={preferences} shiftList={shiftList} handlePreferenceChange={handlePreferenceChange} />
-                ))}
-            </div>
-            <button
-                className=" self-end w-fit bg-primary hover:bg-slate-900 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                onClick={handleSubmit}
-            >
-                Update Preferences
-            </button>
-        </div>
-    );
-};
-
-export default EmployeePreferences;
+export default function EmployeePreferences() {
+  const [data,setData]=useState()
+  const [message,setMessage]=useState("")
+  const [saving,setSaving]=useState(false)
+  useEffect(()=>{
+    getMyAvailability().then(setData).catch(()=>setMessage("Could not load availability."))
+  },[])
+  async function save(){
+    setSaving(true)
+    try {
+      await saveMyAvailability(data.choices)
+      setMessage("Weekly availability saved.")
+    } catch { setMessage("Unable to save. Refresh to check for shift changes.") }
+    finally { setSaving(false) }
+  }
+  if (!data) return <p role="status">{message || "Loading availability…"}</p>
+  return <>
+    <section className="min-w-0 space-y-4 rounded-xl border bg-white p-5 shadow-sm">
+      <AvailabilityGrid {...data} onChange={choices=>{setData({...data,choices});setMessage("")}} />
+      <button disabled={saving || !data.templates.length} className="rounded-md bg-black px-4 py-2 text-white disabled:opacity-50" onClick={save}>
+        {saving ? "Saving…" : "Save availability"}
+      </button>
+      <p role="status">{message}</p>
+    </section>
+    <TimeOff templates={data.templates}/>
+  </>
+}

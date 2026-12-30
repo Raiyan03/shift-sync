@@ -7,7 +7,7 @@ import { discardDraft, getSchedule,
 
 const primary = "rounded-md bg-black px-4 py-2 text-white disabled:opacity-40"
 
-export default function ScheduleTable({dirty}) {
+export default function ScheduleTable({dirty,week}) {
   const [data,setData] = useState(null)
   const [options,setOptions] = useState(null)
   const [busy,setBusy] = useState("Loading")
@@ -15,7 +15,7 @@ export default function ScheduleTable({dirty}) {
   const [edited,setEdited] = useState(false)
 
   async function load() {
-    const [current,prefs] = await Promise.all([getSchedule(),getPreferences()])
+    const [current,prefs] = await Promise.all([getSchedule(week),getPreferences(week)])
     setOptions(prefs)
     setData(current)
     setEdited(false)
@@ -30,14 +30,14 @@ export default function ScheduleTable({dirty}) {
   useEffect(()=>{run("Loading",load)},[])
 
   async function generate() {
-    const result = await generateSchedule()
-    setOptions(await getPreferences())
+    const result = await generateSchedule(week)
+    setOptions(await getPreferences(week))
     setData(result)
     setEdited(false)
   }
   async function publish() {
     try { await publishDraft(data) }
-    catch { throw new Error("Publication failed. Check availability, weekly maximums and overlapping shifts, then regenerate if needed.") }
+    catch { throw new Error("Publication failed. Check availability and hour limits. Regenerate after shift changes.") }
     await load()
   }
   function change(person,day,index) {
@@ -57,7 +57,7 @@ export default function ScheduleTable({dirty}) {
   const {gaps,excess} = draft ? coverage(data,options) : {gaps:[],excess:false}
   return <section className="space-y-4 rounded-xl border bg-white p-5 shadow-sm">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-xl font-semibold">This week {data && <span className="ml-2 rounded-full bg-slate-100 px-3 py-1 text-sm">{draft ? "Draft" : "Published"}</span>}</h2>
+      <h2 className="text-xl font-semibold">Weekly schedule {data && <span className="ml-2 rounded-full bg-slate-100 px-3 py-1 text-sm">{draft ? "Draft" : "Published"}</span>}</h2>
       <button className={primary} disabled={!!busy || dirty} onClick={()=>run("Generating",generate)}>
         {busy ? busy+"…" : data ? "Regenerate" : "Generate draft"}
       </button>
@@ -75,7 +75,7 @@ export default function ScheduleTable({dirty}) {
     </div> : null}
     {data && <Table data={data} options={options} locked={!draft || !!busy} onChange={change} />}
     {draft && <p className="text-sm text-slate-600">Green marks preferred shifts. Weekly minimums are targets. Maximums still apply.
-      {edited && " Manual edits are saved on publication. Regenerating or changing daily shifts replaces them."}</p>}
+      {edited && " Manual edits are saved on publication. Switching weeks loses unsaved edits. Regenerating or changing daily shifts replaces them."}</p>}
     <div className="flex flex-wrap items-center gap-4">
       <Link href="/manager/availability" className="mr-auto text-sm underline">View availability</Link>
       {draft && <>

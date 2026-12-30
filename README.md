@@ -36,7 +36,13 @@ https://github.com/user-attachments/assets/e5476976-f99e-4447-b05e-c7018af8a68e
 - **Frontend**: Next.js (React)
 - **Backend**: Next.js API Routes
 - **Microservice**: FastAPI (Python) with OR-Tools
-- **Database**: Neon PostgreSQL
+- **Database**: Neon PostgreSQL with Prisma 8
+
+### Database access
+
+The application uses the typed Prisma client in `prisma/db.ts`. The `pg` pool supplies connections to Prisma. Queries use `db.orm.public` or the transaction's `tx.orm.public`. For example, publishing locks the organization, checks the draft and replaces assignments inside one transaction. An overlap rolls back the entire publication.
+
+The standalone scripts use SQL to verify the Neon branch, check persisted results independently and remove test records. To run the integration test, start FastAPI locally, build the app with `npm run build`, then run `node --env-file=.env scripts/test-neon.mjs <development-branch-id> --live`. The test creates a temporary organization and removes it afterward.
 
 ## System Design
 

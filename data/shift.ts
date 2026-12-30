@@ -1,8 +1,8 @@
 'use server'
 
 import { currentUser } from '@/server/access'
-import { settings, configure, inputs, currentWeek } from '@/server/configuration'
-import { readSchedule, publish, discard } from '@/server/schedules'
+import { settings, configure, inputs, currentWeek, type ShiftInput } from '@/server/configuration'
+import { readSchedule, publish, discard, type Draft } from '@/server/schedules'
 
 export async function getShiftData() {
   const user = await currentUser()
@@ -10,7 +10,7 @@ export async function getShiftData() {
   return {...config,week:currentWeek(user.timezone,config.weekStart),timezone:user.timezone}
 }
 
-export async function updateShifts(shifts: unknown[]) {
+export async function updateShifts(shifts: ShiftInput[]) {
   return configure((await currentUser(true)).organization_id, shifts)
 }
 
@@ -28,7 +28,7 @@ export async function getShiftDataForTheUser(week?: string) {
   return result?.schedule.flatMap(day=>day.shifts.map(shift=>({day:day.day,shift}))) ?? []
 }
 
-export async function storeShiftToDB(data: unknown) {
+export async function storeShiftToDB(data: Draft) {
   return publish(await currentUser(true), data)
 }
 

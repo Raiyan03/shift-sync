@@ -4,7 +4,8 @@ import { AuthError } from 'next-auth'
 import { signIn, signOut } from '@/auth'
 import { hash } from 'bcryptjs'
 import { redirect } from 'next/navigation'
-import { transaction } from '@/prisma/db'
+import { isUniqueViolation } from '@/prisma/db'
+import { registerOrganization } from '@/prisma/accounts'
 import { currentUser } from '@/server/access'
 import { editEmployee } from '@/server/employees'
 
@@ -33,15 +34,9 @@ export async function registerUser(form: FormData) {
   const zone = field(form, 'timezone')
   new Intl.DateTimeFormat('en', {timeZone: zone})
   try {
-    await transaction(async client => {
-      const {rows:[org]} = await client.query('INSERT INTO organizations(name,timezone) VALUES($1,$2) RETURNING id', [team,zone])
-      await client.query(`INSERT INTO employment_policies(organization_id,name,min_weekly_minutes,max_weekly_minutes)
-        VALUES ($1,'Full-time',1800,2400), ($1,'Part-time',720,1200)`, [org.id])
-      await client.query(`INSERT INTO users(organization_id,first_name,last_name,email,password_hash,access_role)
-        VALUES ($1,$2,$3,$4,$5,'MANAGER')`,[org.id,first,last,email,passwordHash])
-    })
+    await registerOrganization({team,zone,email,first,last,passwordHash})
   } catch (error) {
-    if (error.code === '23505') redirect('/auth/register?error=registration')
+    if (isUniqueViolation(error)) redirect('/auth/register?error=registration')
     throw error
   }
   redirect('/auth/login')
@@ -56,6 +51,7 @@ export async function getUser() {
 }
 
 export async function updateUserData(form: FormData) {
-  await editEmployee(Object.fromEntries(form))
+  await editEmployee({id:field(form,'id'),name:field(form,'name'),email:field(form,'email'),
+    role:field(form,'role'),policyId:field(form,'policyId'),password:String(form.get('password') || '')})
   redirect('/manager/employees')
 }

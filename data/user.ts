@@ -1,7 +1,8 @@
 'use server'
 
 import { currentUser } from '@/server/access'
-import { pool, transaction } from '@/prisma/db'
+import { db } from '@/prisma/db'
+import { deactivateEmployee } from '@/prisma/accounts'
 import { staff, templates, preferences, prefSummary, savePreferences } from '@/server/employees'
 
 export async function getEmployeeData() {
@@ -27,14 +28,12 @@ export async function getMyPreferences() {
 
 export async function updateShiftForUser(choices: Record<string,string[]>) {
   const user = await currentUser()
-  await transaction(client=>savePreferences(client,user.organization_id,user.id,choices))
+  await db.transaction(client=>savePreferences(client,user.organization_id,user.id,choices))
   return true
 }
 
 export async function deleteEmployee(id: string) {
   const user = await currentUser(true)
-  const result = await pool.query(`UPDATE users SET is_active=false, updated_at=now()
-    WHERE organization_id=$1 AND id=$2 AND access_role='EMPLOYEE' AND is_active`,[user.organization_id,id])
-  if (!result.rowCount) throw new Error('Employee not found')
+  await deactivateEmployee(user.organization_id,id)
   return {message:'Employee deactivated',status:true}
 }

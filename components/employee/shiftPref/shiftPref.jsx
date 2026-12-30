@@ -3,7 +3,6 @@ import { getShiftData } from "@/data/shift";
 import { useEffect, useState } from "react";
 import DayCard from "@/components/employee/shiftPref/daycard"
 import { getUserData } from "@/data/user";
-import { filterPrefValue } from "@/lib/employeeHelper";
 import { updateShiftForUser } from "@/lib/utilities";
 import { toast } from "sonner";
 
@@ -19,13 +18,13 @@ const EmployeePreferences = ({id}) => {
             }
             const shifts = await getShiftData(id);
             const pref = await getUserData(id);
-            setShifts(shifts?.shifts);
+            setShifts(shifts?.templates);
             setPreferences(pref?.shiftPref);
         })();
     }, []);
 
     const handlePreferenceChange = (day, value) => {
-        const newValue = filterPrefValue(value, shiftList);
+        const newValue = value;
         setPreferences(prev => ({ ...prev, [day]: newValue }));
     };
 

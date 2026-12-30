@@ -1,0 +1,235 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum access_role {
+  MANAGER
+  EMPLOYEE
+}
+
+enum job_role {
+  EMPLOYEE
+  SUPERVISOR
+}
+
+enum preference_type {
+  AVAILABLE
+  PREFERRED
+  UNAVAILABLE
+}
+
+enum schedule_status {
+  DRAFT
+  PUBLISHED
+  SUPERSEDED
+  DISCARDED
+}
+
+enum assignment_source {
+  AUTOMATIC
+  MANUAL
+}
+
+enum run_status {
+  PENDING
+  PROCESSING
+  OPTIMAL
+  FEASIBLE
+  INFEASIBLE
+  UNKNOWN
+  FAILED
+}
+
+model organizations {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  name sql.Varchar(150)
+  timezone String
+  is_active Boolean @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+}
+
+model employment_policies {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid
+  organization organizations @relation(fields: [organization_id], references: [id])
+  name sql.Varchar(50)
+  min_weekly_minutes Int
+  max_weekly_minutes Int
+  is_active Boolean @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+  @@unique([organization_id, id])
+  @@unique([organization_id, name])
+  @@check(expression: sql`min_weekly_minutes >= 0 AND max_weekly_minutes BETWEEN min_weekly_minutes AND 10080`, name: "valid_weekly_limits")
+}
+
+model users {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid
+  organization organizations @relation(fields: [organization_id], references: [id])
+  employment_policy_id Uuid?
+  first_name sql.Varchar(100)
+  last_name sql.Varchar(100)
+  email sql.Varchar(254) @unique
+  password_hash String
+  access_role access_role @default(EMPLOYEE)
+  job_role job_role?
+  is_active Boolean @default(true)
+  policy employment_policies? @relation(fields: [organization_id, employment_policy_id], references: [organization_id, id])
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+  @@unique([organization_id, id])
+  @@index([organization_id, access_role])
+  @@check(expression: sql`email = lower(btrim(email))`, name: "normalized_email")
+  @@check(expression: sql`(job_role IS NOT NULL AND employment_policy_id IS NOT NULL) OR (access_role = 'MANAGER' AND job_role IS NULL AND employment_policy_id IS NULL)`, name: "scheduling_profile")
+}
+
+model scheduling_configs {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid @unique
+  organization organizations @relation(fields: [organization_id], references: [id])
+  weekly_budget_minutes Int
+  budget_allowance_minutes Int @default(0)
+  week_start_day Int(storage: int2) @default(1)
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+  @@check(expression: sql`week_start_day BETWEEN 1 AND 7 AND weekly_budget_minutes >= 0 AND budget_allowance_minutes >= 0`, name: "valid_config")
+}
+
+model shift_templates {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid
+  organization organizations @relation(fields: [organization_id], references: [id])
+  name sql.Varchar(100)
+  start_time Time
+  end_time Time
+  default_staff_required Int @default(1)
+  is_active Boolean @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+  @@unique([organization_id, id])
+  @@unique([organization_id, name])
+  @@check(expression: sql`start_time <> end_time AND default_staff_required > 0`, name: "valid_template")
+}
+
+model shift_preferences {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid
+  organization organizations @relation(fields: [organization_id], references: [id])
+  user_id Uuid
+  shift_template_id Uuid
+  day_of_week Int(storage: int2)
+  preference_type preference_type
+  employee users @relation(fields: [organization_id, user_id], references: [organization_id, id])
+  template shift_templates @relation(fields: [organization_id, shift_template_id], references: [organization_id, id])
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+  @@unique([user_id, day_of_week, shift_template_id])
+  @@check(expression: sql`day_of_week BETWEEN 1 AND 7`, name: "valid_day")
+}
+
+model availability_exceptions {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid
+  organization organizations @relation(fields: [organization_id], references: [id])
+  user_id Uuid
+  shift_template_id Uuid?
+  exception_date Date
+  preference_type preference_type
+  employee users @relation(fields: [organization_id, user_id], references: [organization_id, id])
+  template shift_templates? @relation(fields: [organization_id, shift_template_id], references: [organization_id, id])
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+  @@unique([user_id, exception_date, shift_template_id])
+  @@index([user_id, exception_date], unique: true, where: sql`shift_template_id IS NULL`, name: "whole_day_exception")
+}
+
+model schedules {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid
+  organization organizations @relation(fields: [organization_id], references: [id])
+  week_start_date Date
+  version Int
+  status schedule_status @default(DRAFT)
+  timezone String
+  weekly_budget_minutes Int
+  budget_allowance_minutes Int @default(0)
+  created_by Uuid
+  published_by Uuid?
+  published_at DateTime?
+  creator users @relation(fields: [organization_id, created_by], references: [organization_id, id])
+  publisher users? @relation(fields: [organization_id, published_by], references: [organization_id, id])
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+  @@unique([organization_id, id])
+  @@unique([organization_id, week_start_date, version])
+  @@index([organization_id, week_start_date], unique: true, where: sql`status = 'PUBLISHED'`, name: "one_published_week")
+  @@check(expression: sql`version > 0 AND weekly_budget_minutes >= 0 AND budget_allowance_minutes >= 0`, name: "valid_schedule")
+  @@check(expression: sql`(status IN ('PUBLISHED', 'SUPERSEDED') AND published_by IS NOT NULL AND published_at IS NOT NULL) OR (status IN ('DRAFT','DISCARDED') AND published_by IS NULL AND published_at IS NULL)`, name: "publication")
+}
+
+model schedule_shifts {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid
+  organization organizations @relation(fields: [organization_id], references: [id])
+  schedule_id Uuid
+  shift_template_id Uuid
+  name sql.Varchar(100)
+  work_date Date
+  starts_at DateTime
+  ends_at DateTime
+  required_staff Int
+  schedule schedules @relation(fields: [organization_id, schedule_id], references: [organization_id, id])
+  template shift_templates @relation(fields: [organization_id, shift_template_id], references: [organization_id, id])
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+  @@unique([organization_id, schedule_id, id, work_date])
+  @@unique([schedule_id, work_date, shift_template_id])
+  @@check(expression: sql`ends_at > starts_at AND required_staff > 0`, name: "valid_period")
+}
+
+model shift_assignments {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid
+  organization organizations @relation(fields: [organization_id], references: [id])
+  schedule_id Uuid
+  schedule_shift_id Uuid
+  user_id Uuid
+  work_date Date
+  assignment_source assignment_source
+  preference_matched Boolean?
+  assigned_by Uuid?
+  scheduled_shift schedule_shifts @relation(fields: [organization_id, schedule_id, schedule_shift_id, work_date], references: [organization_id, schedule_id, id, work_date])
+  employee users @relation(fields: [organization_id, user_id], references: [organization_id, id])
+  manager users? @relation(fields: [organization_id, assigned_by], references: [organization_id, id])
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @onUpdate(now())
+  @@unique([schedule_shift_id, user_id])
+  @@unique([schedule_id, user_id, work_date])
+  @@index([user_id, work_date])
+}
+
+model schedule_runs {
+  id Uuid @id @default(sql`gen_random_uuid()`)
+  organization_id Uuid
+  organization organizations @relation(fields: [organization_id], references: [id])
+  schedule_id Uuid
+  requested_by Uuid
+  status run_status @default(PENDING)
+  solver_version String?
+  input_snapshot Jsonb
+  output_snapshot Jsonb?
+  objective_value Float?
+  solver_statistics Jsonb?
+  error_message String?
+  started_at DateTime?
+  completed_at DateTime?
+  schedule schedules @relation(fields: [organization_id, schedule_id], references: [organization_id, id])
+  manager users @relation(fields: [organization_id, requested_by], references: [organization_id, id])
+  created_at DateTime @default(now())
+  @@index([schedule_id, created_at])
+}

@@ -1,124 +1,61 @@
-"use server"
-import { auth, signIn, signOut } from "@/auth"
-import { db } from "@/lib/firebase"
-import { saltAndHashPassword } from "@/lib/utilities"
-import { collection, doc, getDoc, getDocs, query, setDoc, where } from "firebase/firestore"
-import { CredentialsSignin } from "next-auth"
-import { redirect } from "next/navigation"
-import { getSession } from "@/lib/getSession"
-import { updateUserDataInDB } from "@/data/user"
+'use server'
 
-const loginUser = async (formData: FormData) =>{
-    const email = formData.get('email');
-    const password = formData.get('password');
-    try{
-       await signIn('credentials',{
-        redirect: true,
-        redirectTo: '/',
-        callbackUrl: '/',
-        email: email,
-        password: password,
-       });
-       console.log("User Logged In Successfully")
-    }catch(error){
-        const someError =error as CredentialsSignin
-        // throw someError
-        console.log(someError)
-    }
-    redirect("/");   
+import { AuthError } from 'next-auth'
+import { signIn, signOut } from '@/auth'
+import { hash } from 'bcryptjs'
+import { redirect } from 'next/navigation'
+import { transaction } from '@/prisma/db'
+import { currentUser } from '@/server/access'
+import { editEmployee } from '@/server/employees'
+
+function field(form: FormData, key: string) {
+  const value = form.get(key)
+  if (typeof value !== 'string' || !value.trim()) throw new Error('Missing required field')
+  return value.trim()
 }
 
-
-
-const registerUser = async (formData: FormData)=>{
-
-    const name = formData.get('fname') + " " + formData.get('lname')
-    const email = formData.get('email').toLowerCase()
-    const teamName = formData.get('team')
-    const password = formData.get('password')
-    
-    const id = Math.floor(Math.random() * 100000);
-
-    let realId = `${teamName.slice(0,6).toLowerCase()}-${5}${id}`;
-    realId = realId.replace(/\s+/g, '')
-
-    const hashedPassword = await saltAndHashPassword(password)
-    
-    if(!name || !teamName || !password || !email){
-        throw new Error("Please fill all the fields")
-    }
-
-    const userReference = collection(db, 'Organizations/')
-    const userQuery = query(userReference, where("email", "==", email ))
-
-    try {
-        const userSnapshot = await getDocs(userQuery);
-
-        if(userSnapshot.empty){
-            await setDoc(doc(db, `Organizations/`, realId),{
-                name: name,
-                email: email,
-                organization: teamName,
-                password: hashedPassword,
-                role: "manager",
-                id: realId
-            })
-            console.log("User Registered Successfully")
-            
-        }else{
-            return null
-        }
-
-    } catch (error) {   
-        throw new Error(error)
-    }
-
-    redirect('/auth/login');
-
+export async function loginUser(form: FormData) {
+  try {
+    await signIn('credentials', {email: field(form, 'email'), password: form.get('password'), redirectTo: '/'})
+  } catch (error) {
+    if (error instanceof AuthError) redirect('/auth/login?error=credentials')
+    throw error
+  }
 }
 
-const logOutUser = async() => {
-    await signOut({redirectTo: '/auth/login'})
+export async function registerUser(form: FormData) {
+  const first = field(form,'fname'), last = field(form,'lname')
+  const email = field(form,'email').toLowerCase(), team = field(form,'team')
+  const password = form.get('password')
+  if (typeof password !== 'string' || password.length < 6 || Buffer.byteLength(password) > 72)
+    throw new Error('Invalid password length')
+  const passwordHash = await hash(password, 12)
+  const zone = field(form, 'timezone')
+  new Intl.DateTimeFormat('en', {timeZone: zone})
+  try {
+    await transaction(async client => {
+      const {rows:[org]} = await client.query('INSERT INTO organizations(name,timezone) VALUES($1,$2) RETURNING id', [team,zone])
+      await client.query(`INSERT INTO employment_policies(organization_id,name,min_weekly_minutes,max_weekly_minutes)
+        VALUES ($1,'Full-time',1800,2400), ($1,'Part-time',720,1200)`, [org.id])
+      await client.query(`INSERT INTO users(organization_id,first_name,last_name,email,password_hash,access_role)
+        VALUES ($1,$2,$3,$4,$5,'MANAGER')`,[org.id,first,last,email,passwordHash])
+    })
+  } catch (error) {
+    if (error.code === '23505') redirect('/auth/register?error=registration')
+    throw error
+  }
+  redirect('/auth/login')
 }
 
-const getUser = async()=>{
-    const session = await getSession();
-    const user = session?.user;
-    return user;
+export async function logOutUser() {
+  await signOut({redirectTo:'/auth/login'})
 }
 
-const updateUserData = async(formData: FormData)=>{
-    const {id, name, email, password, status, role} = Object.fromEntries(formData)
-    
-    try{
-        const updatedFields = {
-            email,
-            name, 
-            password, 
-            status, 
-            role
-        }
-        Object.keys(updatedFields).forEach((key)=>(updatedFields[key] === "" || undefined) && delete updatedFields[key])
-
-        if(updatedFields.password !== undefined || ""){
-            const hashedPassword = await saltAndHashPassword(updatedFields.password)
-
-            updatedFields.password = hashedPassword
-        }
-
-        if(updatedFields.status !== "undefined" || ""){
-            var statusUpdated : boolean
-            updatedFields.status == "Full Time"? statusUpdated = true : statusUpdated = false
-            updatedFields.status = statusUpdated
-        }
-
-        var response = await updateUserDataInDB(id, updatedFields)
-    }catch(err){
-        console.log(err)
-    }
-    if(response == true){
-        redirect("/manager/employees/")
-    }
+export async function getUser() {
+  return currentUser()
 }
 
-export {registerUser, loginUser, logOutUser, getUser, updateUserData}
+export async function updateUserData(form: FormData) {
+  await editEmployee(Object.fromEntries(form))
+  redirect('/manager/employees')
+}

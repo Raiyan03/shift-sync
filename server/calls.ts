@@ -1,27 +1,32 @@
 export async function getShiftDataFromDB(id: string){
     const response = await fetch(`/api/getShiftData/${id}`)
+    if (!response.ok) throw new Error("Request failed")
     const data = await response.json()
     return data
 }
 export async function getShiftDataForTheUserFromDB(id: string){
     const response = await fetch(`/api/getShiftDataForTheUser/${id}`)
+    if (!response.ok) throw new Error("Request failed")
     const data = await response.json()
     return data
 }
 
 export async function getUserPreferencesForTheBackend(id: string){
     const response = await fetch(`/api/getUserPreferences/${id}`)
+    if (!response.ok) throw new Error("Request failed")
     const data = await response.json()
     return data
 }
 export async function getEmployeesDataFromDB(collectionId: string){
     const response = await fetch(`/api/getEmployeesData/${collectionId}`)
+    if (!response.ok) throw new Error("Request failed")
     const data = await response.json()
     return data
 }
 
 export async function deleteGeneratedScheduleFromDB(collectionId: string){
-    const response = await fetch(`/api/deleteScheduleData/${collectionId}`)
+    const response = await fetch(`/api/deleteScheduleData/${collectionId}`, {method:"POST"})
+    if (!response.ok) throw new Error("Request failed")
     const data = await response.json()
     return data
 }
@@ -37,6 +42,7 @@ export async function setEmployeeDataForTheDB(collectionId: string, userData: an
             "Content-type": "application/json",
         }
     })
+    if (!response.ok) throw new Error("Could not save changes")
     return response.json()
 }
 
@@ -51,6 +57,7 @@ export async function deleteEmployeeFromDB(collectionId: string, userId: string)
             "Content-type": "application/json",
         }
     })
+    if (!response.ok) throw new Error("Could not remove employee")
 }
 
 export async function storeGeneratedScheduleToDB(userId: string, scheduleData: any){
@@ -64,11 +71,13 @@ export async function storeGeneratedScheduleToDB(userId: string, scheduleData: a
             "Content-type": "application/json",
         }
     })
+    if (!response.ok) throw new Error("Could not save changes")
     return response.json()
 }
 
 export async function getStoredScheduleDataFromDB(collectionId: string){
     const response = await fetch(`/api/getStoredScheduleFromDB/${collectionId}`)
+    if (!response.ok) throw new Error("Request failed")
     const data = await response.json()
     return data
 }

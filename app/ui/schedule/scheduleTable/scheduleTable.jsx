@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import { convertTimeStamps, getScheduleData } from "@/app/lib/utilities";
+import { getScheduleData } from "@/app/lib/utilities";
 import { filterShifts } from "@/app/lib/utilities";
 import Table from "./table";
 import { getUser } from "@/action/actions";
 
 const Schedule = ({ schedule, setSchedule, hourDetail, setHourDetail }) => {
   // const [schedule, setSchedule] = useState();
-  const [remaining, setRemaining] = useState()
 
   const fetchAndLogData = async () => {
     const currentUser = await getUser();
@@ -34,15 +33,6 @@ const Schedule = ({ schedule, setSchedule, hourDetail, setHourDetail }) => {
     console.log(filteredSchedule)
     setSchedule(filteredSchedule);
 
-    var temp = 0;
-
-    const totalHA = Object.values(scheduleData.total_hours_per_employee)
-
-    totalHA.forEach((val)=>{
-      temp += val
-    })
-
-    setRemaining(parseInt(data.hour_bank) - temp)
 
 
   };
@@ -69,7 +59,6 @@ const Schedule = ({ schedule, setSchedule, hourDetail, setHourDetail }) => {
               <Table scheduleData={schedule} />
             </tbody>
           </table>
-          <div className="text-xl m-4"> Remaining Hours: <span className="text-red-500">{remaining}</span></div>
           </div>
       )}
 

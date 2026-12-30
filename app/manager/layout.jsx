@@ -22,7 +22,7 @@ const ManagerLayout = ({ children }) => {
             <div className={`fixed inset-0 bg-black opacity-50 z-20 transition-opacity ${
             isOpen ? 'block' : 'hidden'
             } md:hidden`} onClick={() => setIsOpen(false)}></div>
-            <div className="flex flex-col w-full p-3 gap-3">
+            <div className="flex min-w-0 flex-col w-full p-3 gap-3">
                 <Navbar className=" fixed" toggleSidebar={toggleSidebar} />
                 <main className=" min-h-screen">
                     {children}

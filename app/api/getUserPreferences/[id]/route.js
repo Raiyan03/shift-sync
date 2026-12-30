@@ -1,25 +1,8 @@
-import { getScheduleData } from "@/lib/utilities";
-import { NextResponse } from "next/server";
+import { getScheduleData } from '@/data/shift'
+import { respond } from '@/server/respond'
 
-export async function GET(req, {params}){
-    const {id} = params
-
-    try{
-        const response = await getScheduleData(id);
-        return new NextResponse(JSON.stringify(response),{
-            status: 200,
-            headers: {
-                "Content-Type": "application/json",
-            },
-        });        
-    }
-    catch(e){
-        console.log(e);
-        return new NextResponse(JSON.stringify({ message: "Error" }),{
-            headers: {
-                code: 500,
-                "Content-Type": "application/json",
-            },
-        });
-    }
+export async function GET(request, { params }) {
+  return respond(async () => {
+    return getScheduleData(params.id)
+  })
 }

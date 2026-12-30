@@ -1,8 +1,5 @@
 "use client";
 import { getUser } from "@/action/actions";
-import {
-  saltAndHashPassword,
-} from "@/app/lib/utilities";
 import Shifts from "@/components/manager/employees/shifts";
 import { setEmployeeDataForTheDB } from "@/server/calls";
 import { redirect, useRouter } from "next/navigation";
@@ -14,13 +11,13 @@ export default function AddUser() {
   const [name, setName] = useState();
   const [password, setPassword] = useState();
   const [email, setEmail] = useState();
-  const [mon, setMon] = useState("any");
-  const [tue, setTue] = useState("any");
-  const [thu, setThu] = useState("any");
-  const [wed, setWed] = useState("any");
-  const [fri, setFri] = useState("any");
-  const [sat, setSat] = useState("any");
-  const [sun, setSun] = useState("any");
+  const [mon, setMon] = useState("");
+  const [tue, setTue] = useState("");
+  const [thu, setThu] = useState("");
+  const [wed, setWed] = useState("");
+  const [fri, setFri] = useState("");
+  const [sat, setSat] = useState("");
+  const [sun, setSun] = useState("");
   const [status, setStatus] = useState();
   const [jobRole, setJobRole] = useState();
   const [error, setError] = useState(false);
@@ -29,54 +26,19 @@ export default function AddUser() {
 
   const { push } = useRouter();
 
-  const addEmp = async (data) => {
-    const userData = await getUser();
-
-    toast.promise( setEmployeeDataForTheDB(userData.id, data),{
-      loading: "Adding Employee...",
-      success: () => {
-          return 'Employee Added!';
-      },
-      error: (err) => {
-          return "Something went wrong";
-      }
-  })
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const userData = await getUser();
-    const id = Math.floor(Math.random() * 100000);
-
-    let realId = `${userData.id.slice(0, 4)}-${9}${id}`;
-
-    realId = realId.replace(/\s+/g, '')
-
-    const splitMean = (string) => {
-      if (string == "any") return string;
-      const myArray = string.split("-");
-      const shiftArray = myArray[1];
-      return shiftArray;
-    };
-
-    const hashedPass = await saltAndHashPassword(password);
-
-    const data = {
-      name: name,
-      Id: realId,
-      mon: splitMean(mon),
-      tue: splitMean(tue),
-      wed: splitMean(wed),
-      thu: splitMean(thu),
-      fri: splitMean(fri),
-      sat: splitMean(sat),
-      sun: splitMean(sun),
-      email: email,
-      status: status,
-      password: hashedPass,
-      role: jobRole,
-    };
-    addEmp(data);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError(false);
+    const user = await getUser();
+    const preferences = {mon,tue,wed,thu,fri,sat,sun};
+    try {
+      await setEmployeeDataForTheDB(user.id, {name,email,password,status,role: jobRole,preferences});
+      toast.success("Employee added");
+      push("/manager/employees");
+    } catch {
+      setErrorMsg("Could not add employee. Check the email and details.");
+      setError(true);
+    }
   };
 
   return (
@@ -115,7 +77,7 @@ export default function AddUser() {
           />
           <input
             type="password"
-            name="password"
+            name="password" minLength={6}
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -158,7 +120,7 @@ export default function AddUser() {
           {days.map((day, index) => (
             <div key={index} className="flex flex-col items-center">
               <label className="text-lg font-semibold mb-2">{day}</label>
-              <Shifts day={day} setPreference={eval(`set${day}`)} />
+              <Shifts day={day} setPreference={[setMon,setTue,setWed,setThu,setFri,setSat,setSun][index]} />
             </div>
           ))}
         </div>

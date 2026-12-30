@@ -39,17 +39,16 @@ export default function Shifts({ day, setPreference }) {
       onChange={(e) => {setPreference(e.target.value)}}
       required
     >
-      <option value="any" className="" disabled selected>
+      <option value="" disabled selected>
         Select your shift preference
       </option>
       <option value="any">Any Shift</option>
-        {console.log(schedule)}
 
       {schedule? 
         schedule.shifts?.map((value, index) => {
-          return <option value={`${day}-${index}`}>{newConvertTimeStamp(value)}</option>;
+          return <option value={schedule.templateIds[index]}>{newConvertTimeStamp(value)}</option>;
         }): ""}
-        {/* <option value="NA">Not Available</option> */}
+        <option value="NA">Not Available</option>
     </select>
   );
 }

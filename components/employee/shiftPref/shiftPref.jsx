@@ -1,26 +1,19 @@
 "use client";
-import { getShiftData } from "@/data/shift";
 import { useEffect, useState } from "react";
 import DayCard from "@/components/employee/shiftPref/daycard"
-import { getUserData } from "@/data/user";
-import { updateShiftForUser } from "@/lib/utilities";
+import { getMyPreferences, updateShiftForUser } from "@/data/user";
 import { toast } from "sonner";
 
 const daysOfWeek = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']; 
 
-const EmployeePreferences = ({id}) => {
+const EmployeePreferences = () => {
     const [preferences, setPreferences] = useState();
     const [shiftList, setShifts] = useState();
     useEffect(() => {
-        (async () => {
-            if (!id){
-                return ;
-            }
-            const shifts = await getShiftData(id);
-            const pref = await getUserData(id);
-            setShifts(shifts?.templates);
-            setPreferences(pref?.shiftPref);
-        })();
+        getMyPreferences().then(({templates,choices}) => {
+            setShifts(templates);
+            setPreferences(choices);
+        }).catch(() => toast.error("Could not load preferences"));
     }, []);
 
     const handlePreferenceChange = (day, value) => {
@@ -29,7 +22,7 @@ const EmployeePreferences = ({id}) => {
     };
 
     const handleSubmit = async () => {
-        if (!id || !preferences) {
+        if (!preferences) {
             return;
         }
 
@@ -41,7 +34,7 @@ const EmployeePreferences = ({id}) => {
         * resolves, and the error function is called when the promise rejects.
         */
 
-        toast.promise( updateShiftForUser(id, preferences),{
+        toast.promise( updateShiftForUser(preferences),{
             loading: "Updating preferences...",
             success: () => {
                 return 'Preferences updated';

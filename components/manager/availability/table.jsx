@@ -1,16 +1,13 @@
 "use client"
-import { getUser } from "@/action/actions";
 import { useState, useEffect } from "react";
 import TableData from "@/components/manager/availability/table-data";
-import { getUserPreferencesForTheBackend } from "@/server/calls";
+import { getPreferences } from "@/server/calls";
 import Loader from "@/components/loader";
 export default function Table() {
     const [schedule, setSchedule] = useState();
     const [loading, setLoading] = useState(true);
     const fetchAndLogData = async () => {
-      const userData = await getUser();
-      const userId = userData.id
-      const scheduleData = await getUserPreferencesForTheBackend(userId);
+      const scheduleData = await getPreferences();
       scheduleData !== null? setSchedule(scheduleData) : ""
       setLoading(false);
     };

@@ -1,83 +1,28 @@
-export async function getShiftDataFromDB(id: string){
-    const response = await fetch(`/api/getShiftData/${id}`)
-    if (!response.ok) throw new Error("Request failed")
-    const data = await response.json()
-    return data
-}
-export async function getShiftDataForTheUserFromDB(id: string){
-    const response = await fetch(`/api/getShiftDataForTheUser/${id}`)
-    if (!response.ok) throw new Error("Request failed")
-    const data = await response.json()
-    return data
-}
-
-export async function getUserPreferencesForTheBackend(id: string){
-    const response = await fetch(`/api/getUserPreferences/${id}`)
-    if (!response.ok) throw new Error("Request failed")
-    const data = await response.json()
-    return data
-}
-export async function getEmployeesDataFromDB(collectionId: string){
-    const response = await fetch(`/api/getEmployeesData/${collectionId}`)
-    if (!response.ok) throw new Error("Request failed")
-    const data = await response.json()
-    return data
-}
-
-export async function deleteGeneratedScheduleFromDB(collectionId: string){
-    const response = await fetch(`/api/deleteScheduleData/${collectionId}`, {method:"POST"})
-    if (!response.ok) throw new Error("Request failed")
-    const data = await response.json()
-    return data
-}
-
-export async function setEmployeeDataForTheDB(collectionId: string, userData: any){
-    const response = await fetch(`/api/setEmployeeData`, {
-        method: "POST",
-        body: JSON.stringify({
-            collId: collectionId,
-            data: userData
-        }),
-        headers: {
-            "Content-type": "application/json",
-        }
+async function request(path: string, method = 'GET', body?: unknown) {
+  const response = await fetch('/api/' + path, {
+    method,
+    cache: 'no-store',
+    ...(body === undefined ? {} : {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
     })
-    if (!response.ok) throw new Error("Could not save changes")
-    return response.json()
+  })
+  const result = await response.json()
+  if (!response.ok) throw new Error(result.message || 'Request failed')
+  return result
 }
 
-export async function deleteEmployeeFromDB(collectionId: string, userId: string){
-    const response = await fetch(`/api/deleteEmployee`, {
-        method: "POST",
-        body: JSON.stringify({
-            collId: collectionId,
-            userId: userId,
-        }),
-        headers: {
-            "Content-type": "application/json",
-        }
-    })
-    if (!response.ok) throw new Error("Could not remove employee")
-}
+export const getShifts = () => request('shifts')
+export const getMySchedule = () => request('me/schedule')
+export const getPreferences = () => request('preferences')
+export const getEmployees = () => request('employees')
+export const addEmployee = (employee: unknown) => request('employees', 'POST', employee)
+export const removeEmployee = (employeeId: string) =>
+  request('employees/' + encodeURIComponent(employeeId), 'DELETE')
 
-export async function storeGeneratedScheduleToDB(userId: string, scheduleData: any){
-    const response = await fetch(`/api/setGeneratedScheduleDataToDB`, {
-        method: "POST",
-        body: JSON.stringify({
-            userId: userId,
-            data: scheduleData
-        }),
-        headers: {
-            "Content-type": "application/json",
-        }
-    })
-    if (!response.ok) throw new Error("Could not save changes")
-    return response.json()
-}
-
-export async function getStoredScheduleDataFromDB(collectionId: string){
-    const response = await fetch(`/api/getStoredScheduleFromDB/${collectionId}`)
-    if (!response.ok) throw new Error("Request failed")
-    const data = await response.json()
-    return data
-}
+export const getSchedule = () => request('schedule')
+export const generateSchedule = () => request('schedule', 'POST')
+export const discardDraft = (scheduleId: string) =>
+  request('schedule/' + encodeURIComponent(scheduleId), 'DELETE')
+export const publishDraft = ({id,schedule}: {id:string, schedule:unknown[]}) =>
+  request('schedule/' + encodeURIComponent(id) + '/publish', 'POST', {schedule})

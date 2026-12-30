@@ -2,22 +2,12 @@
 import React, { useEffect, useState } from "react";
 import TableData from "./table-data/tableData";
 import { getScheduleData } from "@/app/lib/utilities";
-import { getUser } from "@/action/actions";
 
 export default function Table() {
   const [schedule, setSchedule] = useState();
 
   const fetchAndLogData = async () => {
-    // const res = await fetch("api/getPreference");
-    // if (!res.ok) {
-    //   throw new Error("HTTP error");
-    // }
-
-    // const scheduleData = await res.json();
-    const userData = await getUser();
-    const temp = userData.id
-    console.log(temp)
-    const scheduleData = await getScheduleData(temp);
+    const scheduleData = await getScheduleData();
 
     if(scheduleData !== null){
       setSchedule(scheduleData);

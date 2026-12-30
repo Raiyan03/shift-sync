@@ -1,9 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
-import { getUser } from "@/action/actions";
 import Evaluation from "@/components/manager/evaluation/evaluation";
 import UserTable from "@/components/manager/employees/employees";
-import { getEmployeesDataFromDB } from "@/server/calls";
+import { getEmployees } from "@/server/calls";
 
 export default function Employees() {
     const [employeeData, setEmployeeData] = useState();
@@ -11,9 +10,7 @@ export default function Employees() {
 
     const fetchData = async () => {
       setLoading(true);
-      const userData = await getUser();
-      const employees = await getEmployeesDataFromDB(userData.id);
-      console.log(employees);
+      const employees = await getEmployees();
       const data = {
         employees,
       };

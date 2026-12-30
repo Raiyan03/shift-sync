@@ -1,7 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
 import { updateShifts } from "@/data/shift"
-import { getShiftDataFromDB } from "@/server/calls"
+import { getShifts } from "@/server/calls"
 
 const empty = {shiftStart:"",shiftClose:""}
 const minutes = value => Number(value.slice(0,2))*60 + Number(value.slice(3))
@@ -10,17 +10,17 @@ function duration({shiftStart,shiftClose}) {
   return (minutes(shiftClose)-minutes(shiftStart)+1440)%1440
 }
 
-export default function ShiftConfig({id,onDirty,onSave}) {
+export default function ShiftConfig({onDirty,onSave}) {
   const [shifts,setShifts] = useState([])
   const [saved,setSaved] = useState([])
   const [busy,setBusy] = useState(true)
   const [error,setError] = useState("")
   useEffect(()=>{
-    getShiftDataFromDB(id).then(data=>{
+    getShifts().then(data=>{
       setSaved(data.templates)
       setShifts(data.templates.length ? data.templates : [empty])
     }).catch(()=>setError("Could not load daily shifts. Refresh to retry.")).finally(()=>setBusy(false))
-  },[id])
+  },[])
 
   function change(next) {
     setShifts(next)
@@ -34,7 +34,7 @@ export default function ShiftConfig({id,onDirty,onSave}) {
       return setError("Each shift needs a unique time range.")
     setBusy(true)
     try {
-      await updateShifts(id,shifts)
+      await updateShifts(shifts)
       setSaved(shifts)
       onDirty(false)
       onSave()

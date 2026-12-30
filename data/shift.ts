@@ -4,30 +4,29 @@ import { currentUser } from '@/server/access'
 import { settings, configure, inputs } from '@/server/configuration'
 import { readSchedule, publish, discard } from '@/server/schedules'
 
-export async function getShiftData(_id?: string) {
+export async function getShiftData() {
   return settings((await currentUser()).organization_id)
 }
 
-export async function updateShifts(_id: string, shifts: unknown[]) {
+export async function updateShifts(shifts: unknown[]) {
   return configure((await currentUser(true)).organization_id, shifts)
 }
 
-export async function getScheduleData(_id?: string) {
+export async function getScheduleData() {
   return (await inputs(await currentUser(true))).payload
 }
 
-export async function getShiftDataFromDB(_id?: string) {
+export async function getShiftDataFromDB() {
   return readSchedule(await currentUser(true), false)
 }
 
-export async function getShiftDataForTheUser(id: string) {
+export async function getShiftDataForTheUser() {
   const user = await currentUser()
-  if (user.id !== id) throw new Error('Access denied')
   const result = await readSchedule(user,true)
   return result?.schedule.flatMap(day=>day.shifts.map(shift=>({day:day.day,shift}))) ?? []
 }
 
-export async function storeShiftToDB(_id: string, data: unknown) {
+export async function storeShiftToDB(data: unknown) {
   return publish(await currentUser(true), data)
 }
 

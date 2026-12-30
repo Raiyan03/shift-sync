@@ -1,36 +1,16 @@
 import React, { useState } from "react";
-import { getScheduleData } from "@/app/lib/utilities";
+import { generateSchedule } from "@/server/calls";
 import { filterShifts } from "@/app/lib/utilities";
 import Table from "./table";
-import { getUser } from "@/action/actions";
 
 const Schedule = ({ schedule, setSchedule, hourDetail, setHourDetail }) => {
   // const [schedule, setSchedule] = useState();
 
   const fetchAndLogData = async () => {
-    const currentUser = await getUser();
 
-    const data = await getScheduleData(currentUser.id);
-    const res = await fetch("/api/schedule", {
-      method: "POST",
-      body: JSON.stringify(data),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (!res.ok) {
-      throw new Error(`HTTP error! status: ${res.status}`);
-    }
-
-
-
-    const scheduleData = await res.json();
-    // console.log(JSON.stringify(scheduleData));
-    console.log(scheduleData)
+    const scheduleData = await generateSchedule();
     setHourDetail(scheduleData);
     const filteredSchedule = filterShifts(scheduleData);
-    console.log(filteredSchedule)
     setSchedule(filteredSchedule);
 
 

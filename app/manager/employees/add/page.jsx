@@ -1,7 +1,6 @@
 "use client";
-import { getUser } from "@/action/actions";
 import Shifts from "@/components/manager/employees/shifts";
-import { setEmployeeDataForTheDB } from "@/server/calls";
+import { addEmployee } from "@/server/calls";
 import { redirect, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "sonner";
@@ -29,10 +28,9 @@ export default function AddUser() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError(false);
-    const user = await getUser();
     const preferences = {mon,tue,wed,thu,fri,sat,sun};
     try {
-      await setEmployeeDataForTheDB(user.id, {name,email,password,status,role: jobRole,preferences});
+      await addEmployee({name,email,password,status,role: jobRole,preferences});
       toast.success("Employee added");
       push("/manager/employees");
     } catch {

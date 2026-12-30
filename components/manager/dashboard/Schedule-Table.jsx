@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Table, { coverage } from "./table"
-import { deleteGeneratedScheduleFromDB, getStoredScheduleDataFromDB,
-  getUserPreferencesForTheBackend, storeGeneratedScheduleToDB } from "@/server/calls"
+import { discardDraft, getSchedule,
+  getPreferences, generateSchedule, publishDraft } from "@/server/calls"
 
 const primary = "rounded-md bg-black px-4 py-2 text-white disabled:opacity-40"
 
-export default function ScheduleTable({id,dirty}) {
+export default function ScheduleTable({dirty}) {
   const [data,setData] = useState(null)
   const [options,setOptions] = useState(null)
   const [busy,setBusy] = useState("Loading")
@@ -15,7 +15,7 @@ export default function ScheduleTable({id,dirty}) {
   const [edited,setEdited] = useState(false)
 
   async function load() {
-    const [current,prefs] = await Promise.all([getStoredScheduleDataFromDB(id),getUserPreferencesForTheBackend(id)])
+    const [current,prefs] = await Promise.all([getSchedule(),getPreferences()])
     setOptions(prefs)
     setData(current)
     setEdited(false)
@@ -27,18 +27,16 @@ export default function ScheduleTable({id,dirty}) {
     catch (e) { setError(e.message) }
     finally { setBusy("") }
   }
-  useEffect(()=>{run("Loading",load)},[id])
+  useEffect(()=>{run("Loading",load)},[])
 
   async function generate() {
-    const response = await fetch("/api/schedule",{method:"POST"})
-    const result = await response.json()
-    if (!response.ok) throw new Error(result.message)
-    setOptions(await getUserPreferencesForTheBackend(id))
+    const result = await generateSchedule()
+    setOptions(await getPreferences())
     setData(result)
     setEdited(false)
   }
   async function publish() {
-    try { await storeGeneratedScheduleToDB(id,data) }
+    try { await publishDraft(data) }
     catch { throw new Error("Publication failed. Check availability, weekly maximums and overlapping shifts, then regenerate if needed.") }
     await load()
   }
@@ -82,7 +80,7 @@ export default function ScheduleTable({id,dirty}) {
       <Link href="/manager/availability" className="mr-auto text-sm underline">View availability</Link>
       {draft && <>
         <button disabled={!!busy} onClick={()=>run("Discarding",async()=>{
-          await deleteGeneratedScheduleFromDB(data.id)
+          await discardDraft(data.id)
           await load()
         })}>Discard draft</button>
         <button disabled={!!busy || dirty || gaps.length>0 || excess} className={primary}

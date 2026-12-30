@@ -89,7 +89,7 @@ try {
   for(let i=0;i<60;i++){
     try{await request('/auth/login');break}catch{await new Promise(resolve=>setTimeout(resolve,250))}
   }
-  assert.equal((await request('/api/getEmployeesData/test')).status,401)
+  assert.equal((await request('/api/employees')).status,401)
   check('Manager registration')
   await form('/auth/register',{email,password,team:tag,fname:'Smoke',lname:'Manager',timezone:'UTC'})
   const {rows:[user]}=await client.query('SELECT id,organization_id FROM users WHERE email=$1',[email])
@@ -103,15 +103,15 @@ try {
   check('Shift settings and employee writes')
   await client.query('INSERT INTO scheduling_configs(organization_id,weekly_budget_minutes) VALUES($1,0)',[org])
   await client.query("INSERT INTO shift_templates(organization_id,name,start_time,end_time) VALUES($1,'Morning','08:00','12:00')",[org])
-  const shift=await api('getShiftData/'+user.id)
+  const shift=await api('shifts')
   assert.ok(!('hour_bank' in shift || 'flex_hours' in shift))
   for (const name of ['Anna','Ben']) {
     const preferences=Object.fromEntries(['mon','tue','wed','thu','fri','sat','sun'].map(day=>[day,'any']))
-    await api('setEmployeeData',{data:{email:name+email,name,password,status:false,role:'employee',preferences}})
+    await api('employees',{email:name+email,name,password,status:false,role:'employee',preferences})
   }
-  const employees=await api('getEmployeesData/'+user.id)
+  const employees=await api('employees')
   assert.equal(employees.length,2)
-  assert.equal((await api('getUserPreferences/'+user.id)).employees.length,2)
+  assert.equal((await api('preferences')).employees.length,2)
   if (live) {
     check('Partial draft with two employees, two daily shifts and a 40-hour maximum')
     await client.query("UPDATE employment_policies SET min_weekly_minutes=1800,max_weekly_minutes=2400 WHERE organization_id=$1",[org])
@@ -126,9 +126,9 @@ try {
     // Ten would require one worker to take five short shifts plus a long one.
     assert.equal(assigned.length,9)
     assert.ok(Object.values(partial.total_hours_per_employee).every(h=>h<=40))
-    assert.equal((await api('getStoredScheduleFromDB/'+user.id)).id,partial.id)
-    assert.equal((await request('/api/setGeneratedScheduleDataToDB',{method:'POST',body:JSON.stringify({data:partial}),headers:{'Content-Type':'application/json'}})).status,400)
-    await api('deleteScheduleData/'+partial.id,{})
+    assert.equal((await api('schedule')).id,partial.id)
+    assert.equal((await request('/api/schedule/'+partial.id+'/publish',{method:'POST',body:JSON.stringify({schedule:partial.schedule}),headers:{'Content-Type':'application/json'}})).status,400)
+    assert.equal((await request('/api/schedule/'+partial.id,{method:'DELETE'})).status,200)
     await client.query("UPDATE shift_templates SET is_active=false WHERE organization_id=$1 AND name='Short'",[org])
     await client.query("UPDATE shift_templates SET start_time='08:00',end_time='12:00' WHERE organization_id=$1 AND name='Morning'",[org])
     await client.query("UPDATE employment_policies SET min_weekly_minutes=840,max_weekly_minutes=1200 WHERE organization_id=$1",[org])
@@ -144,18 +144,29 @@ try {
     for (const key of ['branches','conflicts','wall_time']) assert.ok(Number.isFinite(run.solver_statistics[key]))
     console.log('Verified solver statistics and seven four-hour shifts')
   }
-  await api('setGeneratedScheduleDataToDB',{data:draft})
-  assert.equal((await api('getStoredScheduleFromDB/'+user.id)).status,'PUBLISHED')
+  await api('schedule/'+draft.id+'/publish',{schedule:draft.schedule})
+  assert.equal((await api('schedule')).status,'PUBLISHED')
   check('Employee authentication and permissions')
   cookies.clear()
   await form('/auth/login',{email:'Anna'+email,password})
   const employee=await api('auth/session')
   assert.equal(employee.user.role,'employee')
-  assert.equal((await request('/api/getEmployeesData/'+user.id)).status,403)
+  for (const path of ['employees','preferences','schedule']) {
+    assert.equal((await request('/api/'+path)).status,403)
+  }
+  assert.equal((await request('/api/schedule',{method:'POST'})).status,403)
+  assert.equal((await request('/api/employees/'+employees[0].id,{method:'DELETE'})).status,403)
+  assert.equal((await request('/api/getUserPreferences/'+user.id)).status,404)
+  assert.equal((await request('/api/me/schedule/'+user.id)).status,404)
   // Either employee may receive the fourth shift in a tied optimum.
   const assigned=draft.schedule.filter(day=>day.shifts[0].id===employee.user.id)
   assert.ok([3,4].includes(assigned.length))
-  assert.deepEqual((await api('getShiftDataForTheUser/'+employee.user.id)).map(item=>item.day),assigned.map(day=>day.day))
+  assert.deepEqual((await api('me/schedule')).map(item=>item.day),assigned.map(day=>day.day))
+  check('Manager can deactivate the selected employee')
+  cookies.clear()
+  await form('/auth/login',{email,password})
+  assert.equal((await request('/api/employees/'+employee.user.id,{method:'DELETE'})).status,200)
+  assert.equal((await api('employees')).length,1)
   console.log('PASS')
 } catch (error) {
   process.exitCode=1

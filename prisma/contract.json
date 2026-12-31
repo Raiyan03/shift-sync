@@ -1,0 +1,4114 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "sql",
+  "target": "postgres",
+  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
+  "roots": {
+    "availability_exceptions": {
+      "model": "availability_exceptions",
+      "namespace": "public"
+    },
+    "employment_policies": {
+      "model": "employment_policies",
+      "namespace": "public"
+    },
+    "organizations": {
+      "model": "organizations",
+      "namespace": "public"
+    },
+    "schedule_runs": {
+      "model": "schedule_runs",
+      "namespace": "public"
+    },
+    "schedule_shifts": {
+      "model": "schedule_shifts",
+      "namespace": "public"
+    },
+    "schedules": {
+      "model": "schedules",
+      "namespace": "public"
+    },
+    "scheduling_configs": {
+      "model": "scheduling_configs",
+      "namespace": "public"
+    },
+    "shift_assignments": {
+      "model": "shift_assignments",
+      "namespace": "public"
+    },
+    "shift_preferences": {
+      "model": "shift_preferences",
+      "namespace": "public"
+    },
+    "shift_templates": {
+      "model": "shift_templates",
+      "namespace": "public"
+    },
+    "users": {
+      "model": "users",
+      "namespace": "public"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "public": {
+        "enum": {
+          "access_role": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "MANAGER",
+                "value": "MANAGER"
+              },
+              {
+                "name": "EMPLOYEE",
+                "value": "EMPLOYEE"
+              }
+            ]
+          },
+          "assignment_source": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "AUTOMATIC",
+                "value": "AUTOMATIC"
+              },
+              {
+                "name": "MANUAL",
+                "value": "MANUAL"
+              }
+            ]
+          },
+          "job_role": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "EMPLOYEE",
+                "value": "EMPLOYEE"
+              },
+              {
+                "name": "SUPERVISOR",
+                "value": "SUPERVISOR"
+              }
+            ]
+          },
+          "preference_type": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "AVAILABLE",
+                "value": "AVAILABLE"
+              },
+              {
+                "name": "PREFERRED",
+                "value": "PREFERRED"
+              },
+              {
+                "name": "UNAVAILABLE",
+                "value": "UNAVAILABLE"
+              }
+            ]
+          },
+          "run_status": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              },
+              {
+                "name": "PROCESSING",
+                "value": "PROCESSING"
+              },
+              {
+                "name": "OPTIMAL",
+                "value": "OPTIMAL"
+              },
+              {
+                "name": "FEASIBLE",
+                "value": "FEASIBLE"
+              },
+              {
+                "name": "INFEASIBLE",
+                "value": "INFEASIBLE"
+              },
+              {
+                "name": "UNKNOWN",
+                "value": "UNKNOWN"
+              },
+              {
+                "name": "FAILED",
+                "value": "FAILED"
+              }
+            ]
+          },
+          "schedule_status": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "DRAFT",
+                "value": "DRAFT"
+              },
+              {
+                "name": "PUBLISHED",
+                "value": "PUBLISHED"
+              },
+              {
+                "name": "SUPERSEDED",
+                "value": "SUPERSEDED"
+              },
+              {
+                "name": "DISCARDED",
+                "value": "DISCARDED"
+              }
+            ]
+          }
+        },
+        "models": {
+          "availability_exceptions": {
+            "fields": {
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "exception_date": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "preference_type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "preference_type",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "shift_template_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "user_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "employee": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "user_id"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "users",
+                  "namespace": "public"
+                }
+              },
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              },
+              "template": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "shift_template_id"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "shift_templates",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "created_at": {
+                  "column": "created_at"
+                },
+                "exception_date": {
+                  "column": "exception_date"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "preference_type": {
+                  "column": "preference_type"
+                },
+                "shift_template_id": {
+                  "column": "shift_template_id"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                },
+                "user_id": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "availability_exceptions"
+            }
+          },
+          "employment_policies": {
+            "fields": {
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "is_active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "max_weekly_minutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "min_weekly_minutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 50
+                  }
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "created_at": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "is_active": {
+                  "column": "is_active"
+                },
+                "max_weekly_minutes": {
+                  "column": "max_weekly_minutes"
+                },
+                "min_weekly_minutes": {
+                  "column": "min_weekly_minutes"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "employment_policies"
+            }
+          },
+          "organizations": {
+            "fields": {
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "is_active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 150
+                  }
+                }
+              },
+              "timezone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "created_at": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "is_active": {
+                  "column": "is_active"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "timezone": {
+                  "column": "timezone"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "organizations"
+            }
+          },
+          "schedule_runs": {
+            "fields": {
+              "completed_at": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "error_message": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "input_snapshot": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "objective_value": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "output_snapshot": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "requested_by": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "schedule_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "solver_statistics": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "solver_version": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "started_at": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "run_status",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "manager": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "requested_by"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "users",
+                  "namespace": "public"
+                }
+              },
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              },
+              "schedule": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "schedule_id"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "schedules",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "completed_at": {
+                  "column": "completed_at"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "error_message": {
+                  "column": "error_message"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "input_snapshot": {
+                  "column": "input_snapshot"
+                },
+                "objective_value": {
+                  "column": "objective_value"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "output_snapshot": {
+                  "column": "output_snapshot"
+                },
+                "requested_by": {
+                  "column": "requested_by"
+                },
+                "schedule_id": {
+                  "column": "schedule_id"
+                },
+                "solver_statistics": {
+                  "column": "solver_statistics"
+                },
+                "solver_version": {
+                  "column": "solver_version"
+                },
+                "started_at": {
+                  "column": "started_at"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "public",
+              "table": "schedule_runs"
+            }
+          },
+          "schedule_shifts": {
+            "fields": {
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "ends_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 100
+                  }
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "required_staff": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "schedule_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "shift_template_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "starts_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "work_date": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              },
+              "schedule": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "schedule_id"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "schedules",
+                  "namespace": "public"
+                }
+              },
+              "template": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "shift_template_id"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "shift_templates",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "created_at": {
+                  "column": "created_at"
+                },
+                "ends_at": {
+                  "column": "ends_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "required_staff": {
+                  "column": "required_staff"
+                },
+                "schedule_id": {
+                  "column": "schedule_id"
+                },
+                "shift_template_id": {
+                  "column": "shift_template_id"
+                },
+                "starts_at": {
+                  "column": "starts_at"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                },
+                "work_date": {
+                  "column": "work_date"
+                }
+              },
+              "namespaceId": "public",
+              "table": "schedule_shifts"
+            }
+          },
+          "schedules": {
+            "fields": {
+              "budget_allowance_minutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "created_by": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "published_at": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "published_by": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "schedule_status",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "timezone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "week_start_date": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "weekly_budget_minutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "creator": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "created_by"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "users",
+                  "namespace": "public"
+                }
+              },
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              },
+              "publisher": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "published_by"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "users",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "budget_allowance_minutes": {
+                  "column": "budget_allowance_minutes"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "created_by": {
+                  "column": "created_by"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "published_at": {
+                  "column": "published_at"
+                },
+                "published_by": {
+                  "column": "published_by"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "timezone": {
+                  "column": "timezone"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                },
+                "version": {
+                  "column": "version"
+                },
+                "week_start_date": {
+                  "column": "week_start_date"
+                },
+                "weekly_budget_minutes": {
+                  "column": "weekly_budget_minutes"
+                }
+              },
+              "namespaceId": "public",
+              "table": "schedules"
+            }
+          },
+          "scheduling_configs": {
+            "fields": {
+              "budget_allowance_minutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "week_start_day": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "weekly_budget_minutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "budget_allowance_minutes": {
+                  "column": "budget_allowance_minutes"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                },
+                "week_start_day": {
+                  "column": "week_start_day"
+                },
+                "weekly_budget_minutes": {
+                  "column": "weekly_budget_minutes"
+                }
+              },
+              "namespaceId": "public",
+              "table": "scheduling_configs"
+            }
+          },
+          "shift_assignments": {
+            "fields": {
+              "assigned_by": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "assignment_source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "assignment_source",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "preference_matched": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "schedule_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "schedule_shift_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "user_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "work_date": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "employee": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "user_id"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "users",
+                  "namespace": "public"
+                }
+              },
+              "manager": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "assigned_by"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "users",
+                  "namespace": "public"
+                }
+              },
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              },
+              "scheduled_shift": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "schedule_id",
+                    "schedule_shift_id",
+                    "work_date"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "schedule_id",
+                    "id",
+                    "work_date"
+                  ]
+                },
+                "to": {
+                  "model": "schedule_shifts",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "assigned_by": {
+                  "column": "assigned_by"
+                },
+                "assignment_source": {
+                  "column": "assignment_source"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "preference_matched": {
+                  "column": "preference_matched"
+                },
+                "schedule_id": {
+                  "column": "schedule_id"
+                },
+                "schedule_shift_id": {
+                  "column": "schedule_shift_id"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                },
+                "user_id": {
+                  "column": "user_id"
+                },
+                "work_date": {
+                  "column": "work_date"
+                }
+              },
+              "namespaceId": "public",
+              "table": "shift_assignments"
+            }
+          },
+          "shift_preferences": {
+            "fields": {
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "day_of_week": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "preference_type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "preference_type",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "shift_template_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "user_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "employee": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "user_id"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "users",
+                  "namespace": "public"
+                }
+              },
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              },
+              "template": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "shift_template_id"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "shift_templates",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "created_at": {
+                  "column": "created_at"
+                },
+                "day_of_week": {
+                  "column": "day_of_week"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "preference_type": {
+                  "column": "preference_type"
+                },
+                "shift_template_id": {
+                  "column": "shift_template_id"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                },
+                "user_id": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "shift_preferences"
+            }
+          },
+          "shift_templates": {
+            "fields": {
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "default_staff_required": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "end_time": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/time-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "is_active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 100
+                  }
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "start_time": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/time-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "created_at": {
+                  "column": "created_at"
+                },
+                "default_staff_required": {
+                  "column": "default_staff_required"
+                },
+                "end_time": {
+                  "column": "end_time"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "is_active": {
+                  "column": "is_active"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "start_time": {
+                  "column": "start_time"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "shift_templates"
+            }
+          },
+          "users": {
+            "fields": {
+              "access_role": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "access_role",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 254
+                  }
+                }
+              },
+              "employment_policy_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "first_name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 100
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "is_active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "job_role": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "job_role",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "last_name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 100
+                  }
+                }
+              },
+              "organization_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "password_hash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "organization": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "organization_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "organizations",
+                  "namespace": "public"
+                }
+              },
+              "policy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "organization_id",
+                    "employment_policy_id"
+                  ],
+                  "targetFields": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "employment_policies",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "access_role": {
+                  "column": "access_role"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "employment_policy_id": {
+                  "column": "employment_policy_id"
+                },
+                "first_name": {
+                  "column": "first_name"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "is_active": {
+                  "column": "is_active"
+                },
+                "job_role": {
+                  "column": "job_role"
+                },
+                "last_name": {
+                  "column": "last_name"
+                },
+                "organization_id": {
+                  "column": "organization_id"
+                },
+                "password_hash": {
+                  "column": "password_hash"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "users"
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "public": {
+        "entries": {
+          "table": {
+            "availability_exceptions": {
+              "checks": [
+                {
+                  "expression": "\"preference_type\" IN ('AVAILABLE', 'PREFERRED', 'UNAVAILABLE')",
+                  "name": "availability_exceptions_preference_type_check_d3b5cad1",
+                  "prefix": "availability_exceptions_preference_type_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "exception_date": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "preference_type": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "preference_type",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "shift_template_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "user_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "availability_exceptions_organization_id_idx_1a5cd3f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "availability_exceptions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "availability_exceptions_organization_id_shift_template_575e33c8"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "shift_template_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "availability_exceptions"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_templates"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "availability_exceptions_organization_id_user_id_idx_30fd0885"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "availability_exceptions"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "availability_exceptions_organization_id_idx_1a5cd3f5",
+                  "prefix": "availability_exceptions_organization_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "shift_template_id"
+                  ],
+                  "name": "availability_exceptions_organization_id_shift_template_575e33c8",
+                  "prefix": "availability_exceptions_organization_id_shift_template",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "user_id"
+                  ],
+                  "name": "availability_exceptions_organization_id_user_id_idx_30fd0885",
+                  "prefix": "availability_exceptions_organization_id_user_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id",
+                    "exception_date"
+                  ],
+                  "name": "whole_day_exception_78b7bc36",
+                  "prefix": "whole_day_exception",
+                  "unique": true,
+                  "where": "shift_template_id IS NULL"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "user_id",
+                    "exception_date",
+                    "shift_template_id"
+                  ]
+                }
+              ]
+            },
+            "employment_policies": {
+              "checks": [
+                {
+                  "expression": "min_weekly_minutes >= 0 AND max_weekly_minutes BETWEEN min_weekly_minutes AND 10080",
+                  "name": "valid_weekly_limits_5cab86fb",
+                  "prefix": "valid_weekly_limits"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "is_active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "max_weekly_minutes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "min_weekly_minutes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 50
+                  }
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "employment_policies_organization_id_idx_1a5cd3f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "employment_policies"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "employment_policies_organization_id_idx_1a5cd3f5",
+                  "prefix": "employment_policies_organization_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "name"
+                  ]
+                }
+              ]
+            },
+            "organizations": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "is_active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 150
+                  }
+                },
+                "timezone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "schedule_runs": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('PENDING', 'PROCESSING', 'OPTIMAL', 'FEASIBLE', 'INFEASIBLE', 'UNKNOWN', 'FAILED')",
+                  "name": "schedule_runs_status_check_5ceb57ce",
+                  "prefix": "schedule_runs_status_check"
+                }
+              ],
+              "columns": {
+                "completed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "error_message": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "input_snapshot": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": false
+                },
+                "objective_value": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "output_snapshot": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "requested_by": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "schedule_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "solver_statistics": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "solver_version": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "started_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "run_status",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "schedule_runs_organization_id_idx_1a5cd3f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedule_runs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "schedule_runs_organization_id_requested_by_idx_e20af881"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "requested_by"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedule_runs"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "schedule_runs_organization_id_schedule_id_idx_0ac9236d"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "schedule_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedule_runs"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedules"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "schedule_runs_organization_id_idx_1a5cd3f5",
+                  "prefix": "schedule_runs_organization_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "requested_by"
+                  ],
+                  "name": "schedule_runs_organization_id_requested_by_idx_e20af881",
+                  "prefix": "schedule_runs_organization_id_requested_by_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "schedule_id"
+                  ],
+                  "name": "schedule_runs_organization_id_schedule_id_idx_0ac9236d",
+                  "prefix": "schedule_runs_organization_id_schedule_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "schedule_id",
+                    "created_at"
+                  ],
+                  "name": "schedule_runs_schedule_id_created_at_idx_a56ef307",
+                  "prefix": "schedule_runs_schedule_id_created_at_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "schedule_shifts": {
+              "checks": [
+                {
+                  "expression": "ends_at > starts_at AND required_staff > 0",
+                  "name": "valid_period_2000c5ec",
+                  "prefix": "valid_period"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "ends_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 100
+                  }
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "required_staff": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "schedule_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "shift_template_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "starts_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "work_date": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "schedule_shifts_organization_id_idx_1a5cd3f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedule_shifts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "schedule_shifts_organization_id_schedule_id_idx_0ac9236d"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "schedule_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedule_shifts"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedules"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "schedule_shifts_organization_id_shift_template_id_idx_575e33c8"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "shift_template_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedule_shifts"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_templates"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "schedule_shifts_organization_id_idx_1a5cd3f5",
+                  "prefix": "schedule_shifts_organization_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "schedule_id"
+                  ],
+                  "name": "schedule_shifts_organization_id_schedule_id_idx_0ac9236d",
+                  "prefix": "schedule_shifts_organization_id_schedule_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "shift_template_id"
+                  ],
+                  "name": "schedule_shifts_organization_id_shift_template_id_idx_575e33c8",
+                  "prefix": "schedule_shifts_organization_id_shift_template_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "schedule_id",
+                    "id",
+                    "work_date"
+                  ]
+                },
+                {
+                  "columns": [
+                    "schedule_id",
+                    "work_date",
+                    "shift_template_id"
+                  ]
+                }
+              ]
+            },
+            "schedules": {
+              "checks": [
+                {
+                  "expression": "(status IN ('PUBLISHED', 'SUPERSEDED') AND published_by IS NOT NULL AND published_at IS NOT NULL) OR (status IN ('DRAFT','DISCARDED') AND published_by IS NULL AND published_at IS NULL)",
+                  "name": "publication_96bc02dd",
+                  "prefix": "publication"
+                },
+                {
+                  "expression": "\"status\" IN ('DRAFT', 'PUBLISHED', 'SUPERSEDED', 'DISCARDED')",
+                  "name": "schedules_status_check_0fb79f5c",
+                  "prefix": "schedules_status_check"
+                },
+                {
+                  "expression": "version > 0 AND weekly_budget_minutes >= 0 AND budget_allowance_minutes >= 0",
+                  "name": "valid_schedule_b3d9e200",
+                  "prefix": "valid_schedule"
+                }
+              ],
+              "columns": {
+                "budget_allowance_minutes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "created_by": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "published_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "published_by": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DRAFT"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "schedule_status",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "timezone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "week_start_date": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                },
+                "weekly_budget_minutes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "schedules_organization_id_created_by_idx_326ed695"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "created_by"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedules"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "schedules_organization_id_idx_1a5cd3f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedules"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "schedules_organization_id_published_by_idx_b3003f2f"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "published_by"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedules"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "week_start_date"
+                  ],
+                  "name": "one_published_week_d65a7be9",
+                  "prefix": "one_published_week",
+                  "unique": true,
+                  "where": "status = 'PUBLISHED'"
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "created_by"
+                  ],
+                  "name": "schedules_organization_id_created_by_idx_326ed695",
+                  "prefix": "schedules_organization_id_created_by_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "schedules_organization_id_idx_1a5cd3f5",
+                  "prefix": "schedules_organization_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "published_by"
+                  ],
+                  "name": "schedules_organization_id_published_by_idx_b3003f2f",
+                  "prefix": "schedules_organization_id_published_by_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "week_start_date",
+                    "version"
+                  ]
+                }
+              ]
+            },
+            "scheduling_configs": {
+              "checks": [
+                {
+                  "expression": "week_start_day BETWEEN 1 AND 7 AND weekly_budget_minutes >= 0 AND budget_allowance_minutes >= 0",
+                  "name": "valid_config_5d560f8d",
+                  "prefix": "valid_config"
+                }
+              ],
+              "columns": {
+                "budget_allowance_minutes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "week_start_day": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "weekly_budget_minutes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "organization_id"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "scheduling_configs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ]
+                }
+              ]
+            },
+            "shift_assignments": {
+              "checks": [
+                {
+                  "expression": "\"assignment_source\" IN ('AUTOMATIC', 'MANUAL')",
+                  "name": "shift_assignments_assignment_source_check_499a5417",
+                  "prefix": "shift_assignments_assignment_source_check"
+                }
+              ],
+              "columns": {
+                "assigned_by": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "assignment_source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "assignment_source",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "preference_matched": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": true
+                },
+                "schedule_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "schedule_shift_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "user_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "work_date": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "shift_assignments_organization_id_assigned_by_idx_53c1b2cb"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "assigned_by"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_assignments"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shift_assignments_organization_id_idx_1a5cd3f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_assignments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shift_assignments_organization_id_schedule_id_schedule_010855da"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "schedule_id",
+                      "schedule_shift_id",
+                      "work_date"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_assignments"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "schedule_id",
+                      "id",
+                      "work_date"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "schedule_shifts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shift_assignments_organization_id_user_id_idx_30fd0885"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_assignments"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "assigned_by"
+                  ],
+                  "name": "shift_assignments_organization_id_assigned_by_idx_53c1b2cb",
+                  "prefix": "shift_assignments_organization_id_assigned_by_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "shift_assignments_organization_id_idx_1a5cd3f5",
+                  "prefix": "shift_assignments_organization_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "schedule_id",
+                    "schedule_shift_id",
+                    "work_date"
+                  ],
+                  "name": "shift_assignments_organization_id_schedule_id_schedule_010855da",
+                  "prefix": "shift_assignments_organization_id_schedule_id_schedule",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "user_id"
+                  ],
+                  "name": "shift_assignments_organization_id_user_id_idx_30fd0885",
+                  "prefix": "shift_assignments_organization_id_user_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id",
+                    "work_date"
+                  ],
+                  "name": "shift_assignments_user_id_work_date_idx_d6101fa6",
+                  "prefix": "shift_assignments_user_id_work_date_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "schedule_id",
+                    "user_id",
+                    "work_date"
+                  ]
+                },
+                {
+                  "columns": [
+                    "schedule_shift_id",
+                    "user_id"
+                  ]
+                }
+              ]
+            },
+            "shift_preferences": {
+              "checks": [
+                {
+                  "expression": "\"preference_type\" IN ('AVAILABLE', 'PREFERRED', 'UNAVAILABLE')",
+                  "name": "shift_preferences_preference_type_check_d3b5cad1",
+                  "prefix": "shift_preferences_preference_type_check"
+                },
+                {
+                  "expression": "day_of_week BETWEEN 1 AND 7",
+                  "name": "valid_day_d68a2998",
+                  "prefix": "valid_day"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "day_of_week": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "preference_type": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "preference_type",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "shift_template_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "user_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "shift_preferences_organization_id_idx_1a5cd3f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_preferences"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shift_preferences_organization_id_shift_template_id_id_575e33c8"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "shift_template_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_preferences"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_templates"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shift_preferences_organization_id_user_id_idx_30fd0885"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_preferences"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "shift_preferences_organization_id_idx_1a5cd3f5",
+                  "prefix": "shift_preferences_organization_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "shift_template_id"
+                  ],
+                  "name": "shift_preferences_organization_id_shift_template_id_id_575e33c8",
+                  "prefix": "shift_preferences_organization_id_shift_template_id_id",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "user_id"
+                  ],
+                  "name": "shift_preferences_organization_id_user_id_idx_30fd0885",
+                  "prefix": "shift_preferences_organization_id_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "user_id",
+                    "day_of_week",
+                    "shift_template_id"
+                  ]
+                }
+              ]
+            },
+            "shift_templates": {
+              "checks": [
+                {
+                  "expression": "start_time <> end_time AND default_staff_required > 0",
+                  "name": "valid_template_e541eed5",
+                  "prefix": "valid_template"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "default_staff_required": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "end_time": {
+                  "codecId": "pg/time-string@1",
+                  "dataType": "pg/time",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "is_active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 100
+                  }
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "start_time": {
+                  "codecId": "pg/time-string@1",
+                  "dataType": "pg/time",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "shift_templates_organization_id_idx_1a5cd3f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "shift_templates"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "shift_templates_organization_id_idx_1a5cd3f5",
+                  "prefix": "shift_templates_organization_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "name"
+                  ]
+                }
+              ]
+            },
+            "users": {
+              "checks": [
+                {
+                  "expression": "email = lower(btrim(email))",
+                  "name": "normalized_email_ab708446",
+                  "prefix": "normalized_email"
+                },
+                {
+                  "expression": "(job_role IS NOT NULL AND employment_policy_id IS NOT NULL) OR (access_role = 'MANAGER' AND job_role IS NULL AND employment_policy_id IS NULL)",
+                  "name": "scheduling_profile_7d6af6f2",
+                  "prefix": "scheduling_profile"
+                },
+                {
+                  "expression": "\"access_role\" IN ('MANAGER', 'EMPLOYEE')",
+                  "name": "users_access_role_check_eb840df1",
+                  "prefix": "users_access_role_check"
+                },
+                {
+                  "expression": "\"job_role\" IN ('EMPLOYEE', 'SUPERVISOR')",
+                  "name": "users_job_role_check_9dcfb69d",
+                  "prefix": "users_job_role_check"
+                }
+              ],
+              "columns": {
+                "access_role": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "EMPLOYEE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "access_role",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "email": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 254
+                  }
+                },
+                "employment_policy_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "first_name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 100
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "is_active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "job_role": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "job_role",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "last_name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 100
+                  }
+                },
+                "organization_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "password_hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "users_organization_id_employment_policy_id_idx_8edbe1b4"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id",
+                      "employment_policy_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  },
+                  "target": {
+                    "columns": [
+                      "organization_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "employment_policies"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "users_organization_id_idx_1a5cd3f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "organization_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "organizations"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "organization_id",
+                    "access_role"
+                  ],
+                  "name": "users_organization_id_access_role_idx_2c9d6d4e",
+                  "prefix": "users_organization_id_access_role_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "employment_policy_id"
+                  ],
+                  "name": "users_organization_id_employment_policy_id_idx_8edbe1b4",
+                  "prefix": "users_organization_id_employment_policy_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organization_id"
+                  ],
+                  "name": "users_organization_id_idx_1a5cd3f5",
+                  "prefix": "users_organization_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "email"
+                  ]
+                },
+                {
+                  "columns": [
+                    "organization_id",
+                    "id"
+                  ]
+                }
+              ]
+            }
+          },
+          "valueSet": {
+            "access_role": {
+              "kind": "valueSet",
+              "values": [
+                "MANAGER",
+                "EMPLOYEE"
+              ]
+            },
+            "assignment_source": {
+              "kind": "valueSet",
+              "values": [
+                "AUTOMATIC",
+                "MANUAL"
+              ]
+            },
+            "job_role": {
+              "kind": "valueSet",
+              "values": [
+                "EMPLOYEE",
+                "SUPERVISOR"
+              ]
+            },
+            "preference_type": {
+              "kind": "valueSet",
+              "values": [
+                "AVAILABLE",
+                "PREFERRED",
+                "UNAVAILABLE"
+              ]
+            },
+            "run_status": {
+              "kind": "valueSet",
+              "values": [
+                "PENDING",
+                "PROCESSING",
+                "OPTIMAL",
+                "FEASIBLE",
+                "INFEASIBLE",
+                "UNKNOWN",
+                "FAILED"
+              ]
+            },
+            "schedule_status": {
+              "kind": "valueSet",
+              "values": [
+                "DRAFT",
+                "PUBLISHED",
+                "SUPERSEDED",
+                "DISCARDED"
+              ]
+            }
+          }
+        },
+        "id": "public",
+        "kind": "postgres-schema"
+      }
+    },
+    "storageHash": "bad926af00142723006792c8f50f89dfaebad714a530727c9bca1bca1f7d8590"
+  },
+  "execution": {
+    "executionHash": "0196ae5185aa361c492f49a034c1d95d2eff0861d2e785c8db3e795101202138",
+    "mutations": {
+      "defaults": [
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "availability_exceptions",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "employment_policies",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "organizations",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "schedule_shifts",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "schedules",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "scheduling_configs",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "shift_assignments",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "shift_preferences",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "shift_templates",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "users",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
+  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.fullJoin",
+    "db.indexNullsOrder",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin",
+    "db.scalarList"
+  ],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}

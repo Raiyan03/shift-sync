@@ -4,7 +4,7 @@
 
 ## Overview
 
-**Shift Sync** is an intelligent and dynamic employee scheduling solution designed to simplify the complex task of workforce management. By leveraging cutting-edge technologies like Next.js, Firebase, and OR-Tools, Shift Sync automates schedule generation based on employee preferences while allowing managers to make final adjustments with ease. Whether you need to accommodate full-time and part-time staff or prioritize supervisors, Shift Sync has you covered.
+**Shift Sync** is an intelligent and dynamic employee scheduling solution designed to simplify the complex task of workforce management. By leveraging cutting-edge technologies like Next.js, Neon PostgreSQL, and OR-Tools, Shift Sync automates schedule generation based on employee preferences while allowing managers to make final adjustments with ease. Whether you need to accommodate full-time and part-time staff or prioritize supervisors, Shift Sync has you covered.
 
 ## Index
 
@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/e5476976-f99e-4447-b05e-c7018af8a68e
 - **Employee Portal**: Employees can log in, set their working preferences, and view published schedules.
 - **Manager Portal**: Managers can set available schedules, generate optimized schedules, make final adjustments, and publish the schedule.
 - **Automated Scheduling**: Utilizes OR-Tools in a FastAPI microservice to create optimal schedules based on various constraints.
-- **Real-Time Updates**: Firebase is used to store and update schedules in real-time as they are published.
+- **Persistence**: PostgreSQL stores published schedules.
 
 ## Tech Stack
 
@@ -35,7 +35,13 @@ https://github.com/user-attachments/assets/e5476976-f99e-4447-b05e-c7018af8a68e
 - **Frontend**: Next.js (React)
 - **Backend**: Next.js API Routes
 - **Microservice**: FastAPI (Python) with OR-Tools
-- **Database**: Firebase
+- **Database**: Neon PostgreSQL with Prisma 8
+
+### Database access
+
+The application uses the typed Prisma client in `prisma/db.ts`. The `pg` pool supplies connections to Prisma. Queries use `db.orm.public` or the transaction's `tx.orm.public`. For example, publishing locks the organization, checks the draft and replaces assignments inside one transaction. An overlap rolls back the entire publication.
+
+The standalone scripts use SQL to verify the Neon branch, check persisted results independently and remove test records. To run the integration test, start FastAPI locally, build the app with `npm run build`, then run `node --env-file=.env scripts/test-neon.mjs <development-branch-id> --live`. The test creates a temporary organization and removes it afterward.
 
 ## System Design
 
@@ -49,7 +55,7 @@ https://github.com/user-attachments/assets/e5476976-f99e-4447-b05e-c7018af8a68e
 - **Data Processing**: Next.js backend sends employee data to the FastAPI microservice.
 - **Optimization**: FastAPI microservice generates an optimized schedule considering constraints.
 - **Final Adjustments**: The generated schedule is returned to the frontend, where managers can make final tweaks.
-- **Publishing**: Once finalized, the schedule is saved to Firebase and shared with employees in real-time.
+- **Publishing**: Once finalized, the schedule is saved to Neon PostgreSQL and visible when employees load their dashboard.
 
 ## Installation
 
@@ -61,15 +67,10 @@ https://github.com/user-attachments/assets/e5476976-f99e-4447-b05e-c7018af8a68e
    ```bash
    npm install
    ```
-3. Set up environment variables in a `.env.local` file:
-   ```.env.local
-    NEXT_PUBLIC_FIREBASE_API_KEY=your_firebase_api_key
-    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=shift-sync.firebaseapp.com
-    NEXT_PUBLIC_FIREBASE_PROJECT_ID=shift-sync
-    NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=shift-sync.appspot.com
-    NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
-    NEXT_PUBLIC_FIREBASE_APP_ID=your_firebase_app_id
-   ```
+3. Use Node 24.11+ on the 24.x line. Copy `.env.example` to `.env`. Set a private, random `AUTH_SECRET`, pooled `DATABASE_URL` and direct `DIRECT_URL` for the same Neon development branch. Keep the URLs server-side.
+   - Run `node --env-file=.env scripts/check-neon.mjs <development-branch-id>` to check both connections. Replace the placeholder with the branch ID from Neon.
+   - Run `npm run contract:emit`. Only on a new empty database, preview `npx prisma db init --dry-run` before running `npx prisma db init`. For an existing database use `npx prisma db verify`.
+   - Set `SCHEDULER_URL` to the FastAPI service origin. The local default is `http://127.0.0.1:8000`.
 4. Start the Next.js development server:
    ```bash
    npm run dev
@@ -80,8 +81,12 @@ https://github.com/user-attachments/assets/e5476976-f99e-4447-b05e-c7018af8a68e
 1. **Employee Login**: Employees log in and update their work preferences.
 2. **Manager Setup**: Managers log in to view available schedules and click 'Generate' to create a new schedule.
 3. **Schedule Adjustment**: Managers can adjust individual shifts before publishing.
-4. **Publishing**: Finalized schedules are saved and shared with employees via Firebase.
+4. **Publishing**: Finalized schedules are saved and shared with employees via Neon PostgreSQL.
 
 ## Microservices
 
-Shift Sync is composed of multiple microservices. Here’s a link to the [Scheduling Microservice]([https://github.com/username/scheduling-microservice](https://github.com/Raiyan03/OR)), which is responsible for generating optimized schedules using OR-Tools.
+The [FastAPI scheduling service](https://github.com/Raiyan03/OR) runs separately. The dashboard uses the Monday-first /undistributed-schedule endpoint. It sends per-shift availability, actual intervals and individual weekly limits. The solver prioritizes coverage and treats minimum hours as targets. Drafts may have openings. Publication requires full coverage and rechecks availability, overlap and weekly maximums. Budget columns are reserved for future use.
+
+## Development checks
+
+Run `npm run build`, then `node --env-file=.env scripts/test-neon.mjs <development-branch-id>`. This integration test starts a local Next.js server and a simulated scheduler, creates a temporary organization in the specified development database, and removes its test records. Do not run against production.

@@ -1,4 +1,3 @@
-import { getUser } from "@/action/actions";
 import { deleteEmployee, getEmployeeData } from "@/app/lib/utilities";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -7,8 +6,7 @@ export default function Table() {
   const [employeeData, setEmployeeData] = useState();
 
   const fetchData = async () => {
-    const userData = await getUser();
-    const employees = await getEmployeeData(userData.id);
+    const employees = await getEmployeeData();
 
     const data = {
       employees,
@@ -40,7 +38,7 @@ export default function Table() {
               <td className="p-2 border-x-2">{value.name}</td>
               <td className="p-2 border-x-2">{value.email}</td>
               <td className="p-2 border-x-2">
-                {value.status ? "Full Time" : "Part Time"}
+                {value.policy}
               </td>
               <td className="p-2 border-x-2">
                 <div className="flex gap-2 justify-around">
@@ -49,7 +47,7 @@ export default function Table() {
                       View
                     </button>
                   </Link>
-                    <button className="px-1 py-2 bg-red-600 text-text border-none border rounded-md cursor-pointer " onClick={async ()=> {const userData = await getUser(); await deleteEmployee(userData.id, value.Id);}}>
+                    <button className="px-1 py-2 bg-red-600 text-text border-none border rounded-md cursor-pointer " onClick={async ()=> {await deleteEmployee(value.id);}}>
                       Delete
                     </button>
                 </div>

@@ -2,7 +2,6 @@ import { MdSearch } from 'react-icons/md';
 import Link from 'next/link';
 import { MdAdd } from 'react-icons/md';
 const SearchBar = (props) => {
-    console.log(props.employeeData);
     const handleSearch = (event) => {
         // Handle the search input logic here
         const char = event.target.value;

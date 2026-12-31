@@ -1,7 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import { getUser } from "@/action/actions";
-import { getScheduleData } from "@/app/lib/utilities";
 import { getShiftDataFromDB } from "@/data/shift";
 
 export default function Evaluation({ scheduleData }) {
@@ -22,9 +20,7 @@ export default function Evaluation({ scheduleData }) {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const userData = await getUser();
-        // const schedule = await getScheduleData(userData.id);
-        const data = await getShiftDataFromDB(userData?.id);
+        const data = await getShiftDataFromDB();
         setEmployeeData(data);
       } catch (error) {
         console.error("Error fetching employee data:", error);

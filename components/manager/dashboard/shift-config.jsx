@@ -1,299 +1,84 @@
-"use client";
-import { getUser } from "@/action/actions";
-import { updateShifts } from "@/lib/utilities";
-import React, { useEffect, useState } from "react";
-import { MdApps } from "react-icons/md";
-import { getShiftDataFromDB } from "@/server/calls";
-import { toast } from "sonner";
+"use client"
+import { useEffect, useState } from "react"
+import { saveShifts, getShifts } from "@/server/calls"
 
-function ShiftConfig({ id }) {
-  const [shifts, setShifts] = useState([{ shiftStart: "", shiftClose: "" }]);
-  const [openTime, setOpenTime] = useState();
-  const [closeTime, setCloseTime] = useState();
-  const [opens24, setOpen24] = useState();
-  const [error, setError] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [hoursOfOperation, setHoursOfOperation] = useState();
-  const [flexHours, setFlexHours] = useState();
-  const [flexHoursP, setFlexHoursP] = useState();
-  const [hoursOfOperationP, setHoursOfOperationP] = useState();
-
-  const getAndLogShiftData = async () => {
-    const user = await getUser();
-    if (user !== undefined) {
-      const shiftData = await getShiftDataFromDB(user.id);
-      let newShift = [...shifts];
-      if (shiftData != null || shiftData != undefined) {
-        setHoursOfOperation(shiftData.hour_bank);
-        setHoursOfOperationP(shiftData.hour_bank);
-        setFlexHours(shiftData.flex_hours);
-        setFlexHoursP(shiftData.flex_hours);
-
-        shiftData.shifts.map((shift, index) => {
-          let [start, end] = shift.split(",");
-
-          const startDate = new Date(parseInt(start));
-
-          let startHours = startDate.getHours();
-          let startMin = startDate.getMinutes();
-
-          const startformattedHours =
-            startHours < 10 ? "0" + startHours : startHours;
-          const startformattedMinutes =
-            startMin < 10 ? "0" + startMin : startMin;
-
-          let startTime = startformattedHours + ":" + startformattedMinutes;
-
-          const endDate = new Date(parseInt(end));
-
-          let endHours = endDate.getHours();
-          let endMin = parseInt("0" + endDate.getMinutes(), 10);
-
-          const endformattedHours = endHours < 10 ? "0" + endHours : endHours;
-          const endformattedMinutes = endMin < 10 ? "0" + endMin : endMin;
-
-          let endTime = endformattedHours + ":" + endformattedMinutes;
-          const newShiftData = newShift;
-          if (newShiftData[index]) {
-            newShiftData[index][`shiftStart`] = startTime;
-            newShiftData[index][`shiftClose`] = endTime;
-          } else {
-            newShiftData[index] = {
-              ["shiftStart"]: startTime,
-              ["shiftClose"]: endTime,
-            };
-          }
-          newShift = newShiftData;
-        });
-        setShifts(newShift);
-      }
-    }
-  };
-
-  useEffect(() => {
-    getAndLogShiftData();
-  }, []);
-
-  const addShifts = () => {
-    setShifts([...shifts, {}]);
-  };
-  const removeShift = (index) => {
-    const newShifts = shifts.filter((_, i) => i !== index);
-    setShifts(newShifts);
-  };
-
-  const handleChanges = (e, index) => {
-    const newShifts = [...shifts];
-    newShifts[index][e.target.name] = e.target.value;
-    setShifts(newShifts);
-  };
-
-  const timeStamp = (time) => {
-    const dateObj = new Date();
-
-    let [hours, minutes] = time.split(":");
-    hours = parseInt(hours, 10);
-    minutes = parseInt(minutes, 10);
-
-    dateObj.setMinutes(minutes);
-
-    dateObj.setHours(hours);
-
-    return (Math.floor(dateObj.valueOf()/10000))*10000;
-  };
-
-  const SubmitShifts = async () => {
-    const finalArray = [];
-
-    shifts.map((shift, index) => {
-      finalArray.push(
-        `${timeStamp(shift.shiftStart)},${timeStamp(shift.shiftClose)}`
-      );
-    });
-
-    finalArray.map((val,x)=>{
-      var [s,e] = val.split(",")
-
-      const againstS = new Date(parseInt(s))
-      const againstE = new Date(parseInt(e))
-
-      if(s>e){
-        againstE.setDate(againstE.getDate() +1 )
-        e = againstE.valueOf()
-        val = `${s},${e}`
-        finalArray[x] = `${s},${e}`
-      }
-
-    })
-
-    
-
-    // const resp = await updateShifts(
-    //   id,
-    //   finalArray,
-    //   parseInt(hoursOfOperation),
-    //   parseInt(flexHours)
-    // );
-    toast.promise(updateShifts(
-      id,
-      finalArray,
-      parseInt(hoursOfOperation),
-      parseInt(flexHours)
-    ),{
-      loading: "Updating shifts...",
-      success: () => {
-          return 'Shifts Updated!';
-      },
-      error: (err) => {
-          return "couldn't update shifts";
-      }
-  })
-  };
-
-  return (
-    <div className="flex flex-col border shadow-md p-5 rounded-lg gap-2.5 ">
-              {success && setInterval(() => setSuccess(false), 5000) && (
-          <div className="text-center justify-center items-center mb-3 bg-green-300 py-2 mx-auto w-[300px] rounded-xl transition ease-in-out delay-150 duration-100 before:transition-all before:opacity-55">
-            Shifts Updated Successfully
-          </div>
-        )}
-      <div className="flex gap-3">
-        <MdApps size={32} />
-        <h2 className="text-xl">Shift Config</h2>
-      </div>
-      <div>
-        <h2>Configure the required shifts:</h2>
-        <span className="flex gap-2 justify-center">
-          <label>Hour Bank:</label>
-          <input
-            value={hoursOfOperation}
-            onChange={(e) => setHoursOfOperation(e.target.value)}
-            type="number"
-            className="bg-transparent border-primary border-2 rounded-md w-28"
-            placeholder={hoursOfOperationP}
-          />
-          <label>Flex Hours:</label>
-          <input
-            value={flexHours}
-            onChange={(e) => setFlexHours(e.target.value)}
-            type="number"
-            className="bg-transparent border-primary border-2 rounded-md w-28"
-            placeholder={flexHoursP}
-          />
-        </span>
-      </div>
-      <div className="flex flex-col p-[10px] gap-2">
-        {/* <span className="flex gap-2 justify-around">
-          <label>Does Your Store Operates for 24 Hours ?:</label>
-          <input
-            type="checkbox"
-            value={opens24}
-            onChange={(e) => {
-              if (e.target.checked) {
-                setOpen24("on");
-              } else {
-                setOpen24("off");
-              }
-            }}
-          />
-        </span> */}
-        {opens24 == null ? null : (
-          <>
-            <span className="flex gap-2 justify-around">
-              <label>Open Time:</label>
-              <input
-                value={openTime}
-                onChange={(e) => setOpenTime(e.target.value)}
-                type="time"
-                className="bg-transparent border-primary border-2 rounded-md w-28"
-              />
-            </span>
-            <span className="flex gap-2 justify-around">
-              <label>Close Time:</label>
-              <input
-                value={closeTime}
-                onChange={(e) => setCloseTime(e.target.value)}
-                type="time"
-                className="bg-transparent border-primary border-2 rounded-md w-28"
-              />
-            </span>
-          </>
-        )}
-        {/* <span className="flex gap-2 justify-around">
-          <label>Hours of Operation:</label>
-          <input
-            type="number"
-            className="bg-transparent border-bg border-2 rounded-xl w-20"
-            max={24}
-            min={0}
-          />
-        </span> */}
-
-        <button
-          className="flex  transition-transform delay-900 bg-primary text-white items-center justify-center m-auto p-[3px] rounded-md"
-          onClick={addShifts}
-        >
-          Add Shift
-        </button>
-        {/* {error && setInterval(()=>setError(false),3000) && (
-          <div className="text-center justify-center items-center mb-3 bg-red-600 py-2 mx-auto w-[300px] rounded-xl transition ease-in-out delay-150 duration-100">
-            Invalid Shifts
-          </div>
-        )} */}
-
-        {shifts.map((shift, index) => (
-          <div
-            key={index}
-            className="transition-all items delay-500 duration-1000 border p-4 rounded-2xl border-primary"
-          >
-            <h2 className="text-lg text-center">Shift: {index + 1}</h2>
-            <div className="flex justify-around space-x-4 pb-4 pt-2">
-              <span className="flex gap-2 justify-around">
-                <label>Shift Start:</label>
-                <input
-                  value={shift.shiftStart}
-                  name={`shiftStart`}
-                  onChange={(e) => handleChanges(e, index)}
-                  type="time"
-                  className="bg-transparent border-primary border-2 rounded-md w-28"
-                  step="1800"
-                  required
-                />
-              </span>
-              <span className="flex gap-2 justify-around">
-                <label>Shift Close:</label>
-                <input
-                  name={`shiftClose`}
-                  value={shift.shiftClose}
-                  onChange={(e) => handleChanges(e, index)}
-                  type="time"
-                  min={shift.shiftStart}
-                  className="bg-transparent border-primary border-2 rounded-md w-28"
-                  step="1800"
-                  required
-                />
-              </span>
-              {index > 0 && (
-                <button
-                  type="button"
-                  onClick={() => removeShift(index)}
-                  className="justify-center items-center align-middle bg-primary text-white p-3 rounded-md hover:bg-red-500 transition duration-100 ease-in"
-                >
-                  Remove
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-        <button
-          className="flex transition-transform delay-900 bg-primary text-white items-center justify-center m-auto p-2 rounded-md"
-          onClick={SubmitShifts}
-        >
-          Submit Shifts
-        </button>
-      </div>
-    </div>
-  );
+const empty = {name:"",staff:1,shiftStart:"",shiftClose:""}
+const minutes = value => Number(value.slice(0,2))*60 + Number(value.slice(3))
+function duration({shiftStart,shiftClose}) {
+  if (!shiftStart || !shiftClose) return 0
+  return (minutes(shiftClose)-minutes(shiftStart)+1440)%1440
 }
 
-export default ShiftConfig;
+export default function ShiftConfig({onDirty,onSave}) {
+  const [shifts,setShifts] = useState([])
+  const [saved,setSaved] = useState([])
+  const [busy,setBusy] = useState(true)
+  const [error,setError] = useState("")
+  useEffect(()=>{
+    getShifts().then(data=>{
+      setSaved(data.templates)
+      setShifts(data.templates.length ? data.templates : [empty])
+    }).catch(()=>setError("Could not load daily shifts. Refresh to retry.")).finally(()=>setBusy(false))
+  },[])
+
+  function change(next) {
+    setShifts(next)
+    setError("")
+    onDirty(true)
+  }
+  async function save(event) {
+    event.preventDefault()
+    if (shifts.some(s=>!duration(s))) return setError("Choose different start and end times.")
+    if (new Set(shifts.map(s=>s.shiftStart+s.shiftClose)).size !== shifts.length)
+      return setError("Each shift needs a unique time range.")
+    const names=shifts.map(s=>s.name.trim().toLowerCase())
+    if (names.includes("") || new Set(names).size!==names.length)
+      return setError("Give each shift a unique name.")
+    setBusy(true)
+    try {
+      const updated=await saveShifts(shifts)
+      setShifts(updated)
+      setSaved(updated)
+      onDirty(false)
+      onSave()
+    } catch {
+      setError("Could not save shifts. Check the times and try again.")
+    } finally { setBusy(false) }
+  }
+  const total = shifts.reduce((sum,s)=>sum+duration(s)*(s.staff || 1)*7,0)
+  return <form onSubmit={save} className="rounded-xl border bg-white p-5 shadow-sm">
+    <div className="flex flex-wrap justify-between gap-2">
+      <h2 className="text-xl font-semibold">Daily shifts</h2>
+      <span className="text-sm font-medium text-slate-600">{Math.floor(total/60)}h {total%60}m per week</span>
+    </div>
+    <p className="mt-1 text-sm text-slate-600">Each shift repeats Monday through Sunday. Changing a shift’s hours requires fresh availability. Renaming a shift or changing headcount keeps existing preferences.</p>
+    <fieldset disabled={busy} className="mt-4 space-y-3">
+      {shifts.map((s,i)=><div key={i} className="flex flex-wrap items-end gap-4 rounded-lg bg-slate-50 p-3 text-sm">
+        <label className="grid flex-1 gap-1 font-medium">Shift name
+          <input required maxLength={100} value={s.name} placeholder="Night" className="min-w-32 rounded-md border p-2"
+            onChange={e=>change(shifts.map((row,k)=>i===k ? {...row,name:e.target.value} : row))}/>
+        </label>
+        <label className="grid gap-1 font-medium">Staff needed
+          <input required min="1" type="number" value={s.staff} className="w-24 rounded-md border p-2"
+            onChange={e=>change(shifts.map((row,k)=>i===k ? {...row,staff:e.target.value===""?"":Number(e.target.value)} : row))}/>
+        </label>
+        {["shiftStart","shiftClose"].map((field,j)=><label key={field} className="grid gap-1 font-medium">
+          {j ? "End" : "Start"}
+          <input type="time" required value={s[field]} className="rounded-md border bg-white p-2"
+            onChange={e=>change(shifts.map((row,k)=>i===k ? {...row,[field]:e.target.value} : row))} />
+        </label>)}
+        <span className="py-2 text-slate-600">{Math.floor(duration(s)/60)}h {duration(s)%60}m
+          {s.shiftClose && s.shiftClose<s.shiftStart && " · Next day"}</span>
+        {shifts.length>1 && <button type="button" className="ml-auto p-2 text-red-700"
+          onClick={()=>change(shifts.filter((_,k)=>i!==k))}>Remove</button>}
+      </div>)}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className="rounded-md border px-3 py-2" onClick={()=>change([...shifts,empty])}>+ Add shift</button>
+        <button disabled={saved===shifts || !shifts.length} className="ml-auto rounded-md bg-black px-4 py-2 text-white disabled:opacity-50">
+          {busy ? "Please wait…" : saved===shifts ? "Saved" : "Save shifts"}
+        </button>
+      </div>
+    </fieldset>
+    {error && <p role="alert" className="mt-2 text-red-700">{error}</p>}
+  </form>
+}

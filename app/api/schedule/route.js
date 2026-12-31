@@ -1,34 +1,19 @@
-import { NextResponse } from "next/server";
+import { currentUser } from '@/server/access'
+import { generate, scheduleError } from '@/server/schedules'
+import { getShiftDataFromDB } from '@/data/shift'
+import { respond } from '@/server/respond'
 
-export async function POST(req){
+export function GET(request) {
+  return respond(()=>getShiftDataFromDB(request.nextUrl.searchParams.get('week')))
+}
 
-    try{
-        const data = await req.json();
-        const response = await fetch('http://127.0.0.1:8000/undistributed-schedule', {
-            method: 'POST',
-            body: JSON.stringify(data),
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        })
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const res = await response.json();
-        return new NextResponse(JSON.stringify(res),{
-            status: response.status,
-            headers: {
-                "Content-Type": "application/json",
-            },
-        });
-    }
-    catch(e){
-        console.log(e);
-        return new NextResponse(JSON.stringify({ message: "Error" }),{
-            headers: {
-                code: 500,
-                "Content-Type": "application/json",
-            },
-        });
-    }
+export async function POST(request) {
+  try {
+    return Response.json(await generate(await currentUser(true),request.nextUrl.searchParams.get('week')))
+  } catch (error) {
+    if (error.message==='Sign in required') return Response.json({message:'Sign in required'},{status:401})
+    if (error.message==='Access denied')
+      return Response.json({message:'Manager access required'},{status:403})
+    return Response.json({message:scheduleError(error)},{status:422})
+  }
 }

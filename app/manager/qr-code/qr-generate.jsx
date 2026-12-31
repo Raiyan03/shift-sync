@@ -18,7 +18,6 @@
 import React, { useState, useEffect } from 'react';
 import QrCodeComponent from './qr-code';
 import './loader.css';
-import { getUser } from "@/action/actions";
 import { getEmployeeData } from "@/lib/utilities";
 
 export default function QrGenerate() {
@@ -32,8 +31,7 @@ export default function QrGenerate() {
 
   useEffect(() => {
     const fetchEmployees = async () => {
-      const userData = await getUser();
-      const employees = await getEmployeeData(userData.id);
+      const employees = await getEmployeeData();
       const employeeNames = employees.map(employee => employee.name);
       setEmployeeNames(employeeNames);
     };
